@@ -22,6 +22,7 @@ import { PlanProvider, usePlan } from '../src/store';
 import { AuthProvider, SyncProvider } from '../src/sync';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { WidgetSync } from '../src/widgets';
+import { LeaveSync } from '../src/leave';
 
 function Shell() {
   const { dark, colors } = useTheme();
@@ -65,6 +66,7 @@ export default function RootLayout() {
               <EditorProvider>
                 <Notifier />
                 <WidgetSync />
+                <LeaveSync />
                 <Autopilot />
                 <Shell />
               </EditorProvider>

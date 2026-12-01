@@ -81,6 +81,17 @@ export default function MoreScreen() {
         </Card>
         <Card>
           <View style={{ gap: 10 }}>
+            <Text variant="h3">Lock screen alert</Text>
+            <Text tone="muted">A countdown to when you need to leave.</Text>
+            <Button
+              label="See the alert"
+              kind="secondary"
+              onPress={() => router.push('/leave-alert')}
+            />
+          </View>
+        </Card>
+        <Card>
+          <View style={{ gap: 10 }}>
             <Text variant="h3">Import a CSV</Text>
             <Text tone="muted">Timetables, calendar exports.</Text>
             <Button label="Import a file" kind="secondary" onPress={() => router.push('/import')} />
