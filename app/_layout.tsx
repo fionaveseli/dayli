@@ -23,6 +23,7 @@ import { AuthProvider, SyncProvider } from '../src/sync';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { WidgetSync } from '../src/widgets';
 import { LeaveSync } from '../src/leave';
+import { CalendarSyncProvider } from '../src/calsync';
 
 function Shell() {
   const { dark, colors } = useTheme();
@@ -60,19 +61,21 @@ export default function RootLayout() {
   return (
     <OnboardedProvider>
       <AuthProvider>
-        <PlanProvider>
-          <SettingsTheme>
-            <SyncProvider>
-              <EditorProvider>
-                <Notifier />
-                <WidgetSync />
-                <LeaveSync />
-                <Autopilot />
-                <Shell />
-              </EditorProvider>
-            </SyncProvider>
-          </SettingsTheme>
-        </PlanProvider>
+        <CalendarSyncProvider>
+          <PlanProvider>
+            <SettingsTheme>
+              <SyncProvider>
+                <EditorProvider>
+                  <Notifier />
+                  <WidgetSync />
+                  <LeaveSync />
+                  <Autopilot />
+                  <Shell />
+                </EditorProvider>
+              </SyncProvider>
+            </SettingsTheme>
+          </PlanProvider>
+        </CalendarSyncProvider>
       </AuthProvider>
     </OnboardedProvider>
   );

@@ -16,6 +16,8 @@ import { rhythmFor } from '../rules/rhythm';
 import { applyReset, type SlipChoice } from '../rules/reset';
 import { snoozeReminder as snoozeR } from '../notifications/plan';
 import { addKey, mondayKey } from '../sync/dates';
+import { useSyncedFixed } from '../calsync/CalendarSync';
+import { withCalendar, withoutCalendar } from '../calsync/events';
 import { fromView, migrateWeekPlan, toView, type DatedPlan } from '../sync/dated';
 import type {
   Chapter,
@@ -101,14 +103,21 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const loaded = useRef(false);
   const monday = thisMonday();
-  const plan = useMemo(() => toView(dated, monday), [dated, monday]);
+  // Events from the phone's calendars show as fixed commitments but are never saved.
+  const synced = useSyncedFixed();
+  const syncedRef = useRef(synced);
+  useEffect(() => {
+    syncedRef.current = synced;
+  }, [synced]);
+  const plan = useMemo(() => toView(withCalendar(dated, synced), monday), [dated, synced, monday]);
 
   /** Change the plan the way the screens see it (day indexes); it is saved with dates. */
   const setPlan = useCallback(
     (f: (p: PlanData) => PlanData) =>
       setDated((d) => {
         const m = thisMonday();
-        return fromView(d, f(toView(d, m)), m);
+        const full = withCalendar(d, syncedRef.current);
+        return withoutCalendar(fromView(full, f(toView(full, m)), m));
       }),
     [],
   );
@@ -270,13 +279,12 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     (now: Date) =>
       setDated((d) => {
         const m = thisMonday();
-        const p = toView(d, m);
+        const full = withCalendar(d, syncedRef.current);
+        const p = toView(full, m);
         const r = rhythmFor(p, d.chapters ?? [], now, m);
         if (!r) return d;
-        return fromView(
-          d,
-          { ...p, tasks: r.tasks, autopilot: { ...p.autopilot, rhythmWeek: m } },
-          m,
+        return withoutCalendar(
+          fromView(full, { ...p, tasks: r.tasks, autopilot: { ...p.autopilot, rhythmWeek: m } }, m),
         );
       }),
     [],
@@ -289,12 +297,14 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   const approveReset = useCallback(
     (now: Date, choices: Record<string, SlipChoice>) =>
       setDated((d) =>
-        applyReset(
-          d,
-          thisMonday(),
-          now,
-          choices,
-          () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        withoutCalendar(
+          applyReset(
+            withCalendar(d, syncedRef.current),
+            thisMonday(),
+            now,
+            choices,
+            () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+          ),
         ),
       ),
     [],
