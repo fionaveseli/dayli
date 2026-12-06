@@ -26,6 +26,13 @@
       "expo-router",
       "expo-notifications",
       [
+        "expo-calendar",
+        {
+          "calendarPermission": "Dayli reads your calendars so it can plan your day around your events. It never changes them.",
+          "remindersPermission": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Dayli uses the microphone for voice notes, so you can say your week instead of typing it."

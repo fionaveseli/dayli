@@ -12,6 +12,8 @@ export type Fixed = {
   end: number;
   where: string;
   cutBy?: Reminder;
+  /** Set when it comes from a calendar on the phone: the calendar's name. Read-only in Dayli. */
+  from?: string;
 };
 
 export type Task = {
