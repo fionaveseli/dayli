@@ -155,6 +155,9 @@ export function Editor({
   );
   const set = (p: Partial<Form>) => setF((o) => ({ ...o, ...p }));
   const editing = !!target;
+  // Events from the phone's calendar are shown, not edited: they change in the calendar app.
+  const synced =
+    target?.kind === 'fixed' ? plan.fixed.find((x) => x.id === target.id && x.from) : undefined;
   const at = f.time - f.lead;
   const linked = f.goal ? plan.goals.find((g) => g.id === f.goal) : undefined;
   const linkedInfo = linked ? goalInfo(linked, plan.milestones, plan.tasks) : undefined;
@@ -235,126 +238,46 @@ export function Editor({
             </Pressable>
           </View>
 
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: 20, gap: 20 }}
-          >
-            <Input
-              value={f.title}
-              onChangeText={(title) => set({ title })}
-              placeholder={
-                f.kind === 'rem' ? 'What should I remind you about?' : 'What do you want to do?'
-              }
-              accessibilityLabel="Title"
-              autoFocus={!editing}
-              style={{ fontFamily: fonts.display, fontSize: 20 }}
-            />
-
-            <Field label="Type" hint={HELP[f.kind]}>
-              <Segmented full value={f.kind} onChange={(kind) => set({ kind })} options={KINDS} />
-            </Field>
-
-            {f.kind === 'rem' ? (
-              <>
-                <Field
-                  label="Days"
-                  hint={
-                    f.days.length > 1
-                      ? 'Repeats every week on these days.'
-                      : 'Pick more than one day to repeat it.'
+          {synced ? (
+            <View style={{ padding: 20, paddingBottom: Math.max(insets.bottom, 12) + 8, gap: 12 }}>
+              <Text variant="h2">{synced.title}</Text>
+              <Text tone="ink2">
+                {fmtT(synced.start)}–{fmtT(synced.end)}
+                {synced.where ? ` · ${synced.where}` : ''}
+              </Text>
+              <Text tone="muted">
+                From your {synced.from} calendar. Dayli plans around it; change it in your calendar
+                app.
+              </Text>
+              <Button label="Close" kind="secondary" block onPress={onClose} />
+            </View>
+          ) : (
+            <>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ padding: 20, gap: 20 }}
+              >
+                <Input
+                  value={f.title}
+                  onChangeText={(title) => set({ title })}
+                  placeholder={
+                    f.kind === 'rem' ? 'What should I remind you about?' : 'What do you want to do?'
                   }
-                >
-                  <DayPicker days={f.days} onChange={(days) => set({ days })} />
-                </Field>
-                <Field label="Happens at">
-                  <TimeField label="Happens at" value={f.time} onChange={(time) => set({ time })} />
-                </Field>
-                <Field label="Remind me" hint={`You’ll get it at ${fmtT(at)}.`}>
-                  <Chips>
-                    {LEADS.map((m) => (
-                      <Chip
-                        key={m}
-                        label={m ? `${fmtD(m)} before` : 'At the time'}
-                        on={f.lead === m}
-                        onPress={() => set({ lead: m })}
-                      />
-                    ))}
-                  </Chips>
-                </Field>
-                <Switch
-                  title="I need to leave for this"
-                  sub={
-                    f.leave
-                      ? `The alert says “time to leave” at ${fmtT(at)}.`
-                      : 'Turns it into a time-to-leave alert'
-                  }
-                  value={f.leave}
-                  onChange={(leave) => set({ leave })}
+                  accessibilityLabel="Title"
+                  autoFocus={!editing}
+                  style={{ fontFamily: fonts.display, fontSize: 20 }}
                 />
-                <Switch
-                  title="Keep reminding until I tick it off"
-                  sub="Again every 10 minutes"
-                  value={f.nag}
-                  onChange={(nag) => set({ nag })}
-                />
-                <Field label="Where or notes">
-                  <Input
-                    value={f.notes}
-                    onChangeText={(notes) => set({ notes })}
-                    placeholder="School is 20 min from the office"
-                    multiline
+
+                <Field label="Type" hint={HELP[f.kind]}>
+                  <Segmented
+                    full
+                    value={f.kind}
+                    onChange={(kind) => set({ kind })}
+                    options={KINDS}
                   />
                 </Field>
-              </>
-            ) : (
-              <>
-                <Field label="Category">
-                  <Chips>
-                    {(Object.keys(CATS) as Category[]).map((k) => (
-                      <Chip
-                        key={k}
-                        label={CATS[k].label}
-                        tone={CATS[k].tone}
-                        on={f.cat === k}
-                        onPress={() => set({ cat: k })}
-                      />
-                    ))}
-                  </Chips>
-                </Field>
-                {f.kind === 'flex' ? (
-                  <>
-                    <Field label="Estimated duration">
-                      <Chips>
-                        {DURATIONS.map((m) => (
-                          <Chip
-                            key={m}
-                            label={fmtD(m)}
-                            on={f.dur === m}
-                            onPress={() => set({ dur: m })}
-                          />
-                        ))}
-                      </Chips>
-                    </Field>
-                    <Field label="When">
-                      <Chips>
-                        {WHEN.map((w) => (
-                          <Chip
-                            key={w.label}
-                            label={w.label}
-                            on={f.day === w.day}
-                            onPress={() => set({ day: w.day })}
-                          />
-                        ))}
-                      </Chips>
-                    </Field>
-                    <Switch
-                      title="Repeat every week"
-                      sub="Keeps it in your weekly rhythm"
-                      value={f.repeat}
-                      onChange={(repeat) => set({ repeat })}
-                    />
-                  </>
-                ) : (
+
+                {f.kind === 'rem' ? (
                   <>
                     <Field
                       label="Days"
@@ -366,106 +289,216 @@ export function Editor({
                     >
                       <DayPicker days={f.days} onChange={(days) => set({ days })} />
                     </Field>
-                    <View style={{ flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' }}>
-                      <Field label="Starts">
-                        <TimeField
-                          label="Starts"
-                          value={f.start}
-                          onChange={(start) => set({ start })}
-                        />
-                      </Field>
-                      <Field label="Ends">
-                        <TimeField label="Ends" value={f.end} onChange={(end) => set({ end })} />
-                      </Field>
-                    </View>
-                  </>
-                )}
-                <Field label={f.kind === 'fixed' ? 'Where or notes' : 'Notes'}>
-                  <Input
-                    value={f.notes}
-                    onChangeText={(notes) => set({ notes })}
-                    placeholder={
-                      f.kind === 'fixed'
-                        ? 'Room 204, Studio Flow…'
-                        : 'Anything that helps future you'
-                    }
-                    multiline
-                  />
-                </Field>
-                {f.kind === 'flex' && plan.goals.length > 0 && (
-                  <Field
-                    label="Related goal"
-                    hint={
-                      linkedInfo && f.ms
-                        ? 'Ticking this off moves the milestone forward.'
-                        : undefined
-                    }
-                  >
-                    <Chips>
-                      <Chip label="None" on={!f.goal} onPress={() => pickGoal(null)} />
-                      {plan.goals.map((g) => (
-                        <Chip
-                          key={g.id}
-                          label={g.short || g.title}
-                          tone={CATS[g.cat].tone}
-                          on={f.goal === g.id}
-                          onPress={() => pickGoal(g.id)}
-                        />
-                      ))}
-                    </Chips>
-                    {linkedInfo && linkedInfo.milestones.length > 0 && (
+                    <Field label="Happens at">
+                      <TimeField
+                        label="Happens at"
+                        value={f.time}
+                        onChange={(time) => set({ time })}
+                      />
+                    </Field>
+                    <Field label="Remind me" hint={`You’ll get it at ${fmtT(at)}.`}>
                       <Chips>
-                        {linkedInfo.milestones.map((m) => (
+                        {LEADS.map((m) => (
                           <Chip
-                            key={m.id}
-                            label={m.title}
-                            on={f.ms === m.id}
-                            onPress={() => set({ ms: m.id })}
+                            key={m}
+                            label={m ? `${fmtD(m)} before` : 'At the time'}
+                            on={f.lead === m}
+                            onPress={() => set({ lead: m })}
                           />
                         ))}
                       </Chips>
-                    )}
-                  </Field>
-                )}
-                {f.kind === 'flex' && (
-                  <Field label="Priority">
-                    <Segmented
-                      full
-                      value={String(f.pri)}
-                      onChange={(v) => set({ pri: Number(v) })}
-                      options={[
-                        { value: '1', label: 'Low' },
-                        { value: '2', label: 'Normal' },
-                        { value: '3', label: 'High' },
-                      ]}
+                    </Field>
+                    <Switch
+                      title="I need to leave for this"
+                      sub={
+                        f.leave
+                          ? `The alert says “time to leave” at ${fmtT(at)}.`
+                          : 'Turns it into a time-to-leave alert'
+                      }
+                      value={f.leave}
+                      onChange={(leave) => set({ leave })}
                     />
-                  </Field>
+                    <Switch
+                      title="Keep reminding until I tick it off"
+                      sub="Again every 10 minutes"
+                      value={f.nag}
+                      onChange={(nag) => set({ nag })}
+                    />
+                    <Field label="Where or notes">
+                      <Input
+                        value={f.notes}
+                        onChangeText={(notes) => set({ notes })}
+                        placeholder="School is 20 min from the office"
+                        multiline
+                      />
+                    </Field>
+                  </>
+                ) : (
+                  <>
+                    <Field label="Category">
+                      <Chips>
+                        {(Object.keys(CATS) as Category[]).map((k) => (
+                          <Chip
+                            key={k}
+                            label={CATS[k].label}
+                            tone={CATS[k].tone}
+                            on={f.cat === k}
+                            onPress={() => set({ cat: k })}
+                          />
+                        ))}
+                      </Chips>
+                    </Field>
+                    {f.kind === 'flex' ? (
+                      <>
+                        <Field label="Estimated duration">
+                          <Chips>
+                            {DURATIONS.map((m) => (
+                              <Chip
+                                key={m}
+                                label={fmtD(m)}
+                                on={f.dur === m}
+                                onPress={() => set({ dur: m })}
+                              />
+                            ))}
+                          </Chips>
+                        </Field>
+                        <Field label="When">
+                          <Chips>
+                            {WHEN.map((w) => (
+                              <Chip
+                                key={w.label}
+                                label={w.label}
+                                on={f.day === w.day}
+                                onPress={() => set({ day: w.day })}
+                              />
+                            ))}
+                          </Chips>
+                        </Field>
+                        <Switch
+                          title="Repeat every week"
+                          sub="Keeps it in your weekly rhythm"
+                          value={f.repeat}
+                          onChange={(repeat) => set({ repeat })}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Field
+                          label="Days"
+                          hint={
+                            f.days.length > 1
+                              ? 'Repeats every week on these days.'
+                              : 'Pick more than one day to repeat it.'
+                          }
+                        >
+                          <DayPicker days={f.days} onChange={(days) => set({ days })} />
+                        </Field>
+                        <View style={{ flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' }}>
+                          <Field label="Starts">
+                            <TimeField
+                              label="Starts"
+                              value={f.start}
+                              onChange={(start) => set({ start })}
+                            />
+                          </Field>
+                          <Field label="Ends">
+                            <TimeField
+                              label="Ends"
+                              value={f.end}
+                              onChange={(end) => set({ end })}
+                            />
+                          </Field>
+                        </View>
+                      </>
+                    )}
+                    <Field label={f.kind === 'fixed' ? 'Where or notes' : 'Notes'}>
+                      <Input
+                        value={f.notes}
+                        onChangeText={(notes) => set({ notes })}
+                        placeholder={
+                          f.kind === 'fixed'
+                            ? 'Room 204, Studio Flow…'
+                            : 'Anything that helps future you'
+                        }
+                        multiline
+                      />
+                    </Field>
+                    {f.kind === 'flex' && plan.goals.length > 0 && (
+                      <Field
+                        label="Related goal"
+                        hint={
+                          linkedInfo && f.ms
+                            ? 'Ticking this off moves the milestone forward.'
+                            : undefined
+                        }
+                      >
+                        <Chips>
+                          <Chip label="None" on={!f.goal} onPress={() => pickGoal(null)} />
+                          {plan.goals.map((g) => (
+                            <Chip
+                              key={g.id}
+                              label={g.short || g.title}
+                              tone={CATS[g.cat].tone}
+                              on={f.goal === g.id}
+                              onPress={() => pickGoal(g.id)}
+                            />
+                          ))}
+                        </Chips>
+                        {linkedInfo && linkedInfo.milestones.length > 0 && (
+                          <Chips>
+                            {linkedInfo.milestones.map((m) => (
+                              <Chip
+                                key={m.id}
+                                label={m.title}
+                                on={f.ms === m.id}
+                                onPress={() => set({ ms: m.id })}
+                              />
+                            ))}
+                          </Chips>
+                        )}
+                      </Field>
+                    )}
+                    {f.kind === 'flex' && (
+                      <Field label="Priority">
+                        <Segmented
+                          full
+                          value={String(f.pri)}
+                          onChange={(v) => set({ pri: Number(v) })}
+                          options={[
+                            { value: '1', label: 'Low' },
+                            { value: '2', label: 'Normal' },
+                            { value: '3', label: 'High' },
+                          ]}
+                        />
+                      </Field>
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </ScrollView>
+              </ScrollView>
 
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: Math.max(insets.bottom, 12),
-              borderTopWidth: 1,
-              borderTopColor: c.line,
-            }}
-          >
-            {editing && <Button label="Delete" kind="danger" onPress={remove} />}
-            <View style={{ flex: 1 }} />
-            <Button label="Cancel" kind="ghost" onPress={onClose} />
-            <Button
-              label={editing ? 'Save' : f.kind === 'rem' ? 'Set reminder' : 'Add task'}
-              disabled={!canSave(f)}
-              onPress={save}
-            />
-          </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  paddingHorizontal: 20,
+                  paddingTop: 12,
+                  paddingBottom: Math.max(insets.bottom, 12),
+                  borderTopWidth: 1,
+                  borderTopColor: c.line,
+                }}
+              >
+                {editing && <Button label="Delete" kind="danger" onPress={remove} />}
+                <View style={{ flex: 1 }} />
+                <Button label="Cancel" kind="ghost" onPress={onClose} />
+                <Button
+                  label={editing ? 'Save' : f.kind === 'rem' ? 'Set reminder' : 'Add task'}
+                  disabled={!canSave(f)}
+                  onPress={save}
+                />
+              </View>
+            </>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

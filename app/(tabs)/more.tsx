@@ -92,6 +92,17 @@ export default function MoreScreen() {
         </Card>
         <Card>
           <View style={{ gap: 10 }}>
+            <Text variant="h3">Calendar sync</Text>
+            <Text tone="muted">Apple and Google calendars as fixed commitments.</Text>
+            <Button
+              label="Choose calendars"
+              kind="secondary"
+              onPress={() => router.push('/calendars')}
+            />
+          </View>
+        </Card>
+        <Card>
+          <View style={{ gap: 10 }}>
             <Text variant="h3">Import a CSV</Text>
             <Text tone="muted">Timetables, calendar exports.</Text>
             <Button label="Import a file" kind="secondary" onPress={() => router.push('/import')} />
