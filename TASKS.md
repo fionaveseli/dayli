@@ -79,7 +79,7 @@ The app works locally (on the phone, with sample data) until Supabase is connect
 - [ ] **29 [needs you] Lock screen alert for leaving.** The time-to-leave countdown on the lock screen (Live Activity on iPhone).
       Done: when the countdown shows and what it says (`src/rules/leave.ts`), the data the app hands the native side (`src/leave`), and an in-app preview (More → Lock screen alert).
       Needs you: the same approval as task 28 (`@bacons/apple-targets`; the Live Activity lives in the same widget extension) and the Apple Developer account (task 18). Then remove **[needs you]** here and the next session builds the native countdown with the widgets.
-- [ ] **30 Calendar sync.** Read Apple and Google calendars as fixed commitments.
+- [x] **30 Calendar sync.** Read Apple and Google calendars as fixed commitments.
 - [ ] **31 Travel time.** Leave alerts use the real journey time instead of a fixed buffer.
 - [ ] **32 Place reminders.** "When I leave the office" reminders (asks for location permission, off by default).
 - [ ] **33 Polish pass.** Haptics, motion, accessibility (VoiceOver, TalkBack, large text) and offline behaviour.
