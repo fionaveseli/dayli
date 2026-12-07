@@ -12,10 +12,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip, Segmented, Text, TimeField, Toggle } from '../components';
-import { CATS, DAYS, fmtD, fmtT, goalInfo } from '../rules';
+import { CATS, DAYS, MODES, fmtD, fmtT, goalInfo, leadOf, tripLine, wantsTrip } from '../rules';
 import { fonts, hit, radii, spacing, useTheme } from '../theme';
 import type { Category } from '../data/types';
 import { usePlan } from '../store';
+import { locationAccess, refreshTravel } from '../travel';
 import {
   blankForm,
   canSave,
@@ -158,7 +159,12 @@ export function Editor({
   // Events from the phone's calendar are shown, not edited: they change in the calendar app.
   const synced =
     target?.kind === 'fixed' ? plan.fixed.find((x) => x.id === target.id && x.from) : undefined;
-  const at = f.time - f.lead;
+  const saved = target?.kind === 'rem' ? plan.reminders.find((x) => x.id === target.id) : undefined;
+  // The journey already worked out still counts if the places and mode are unchanged.
+  const tripForm = { ...f, trip: saved?.trip };
+  const travels = f.kind === 'rem' && wantsTrip(tripForm);
+  const trip = travels ? tripLine(tripForm) : null;
+  const at = f.time - (f.kind === 'rem' ? leadOf(tripForm) : f.lead);
   const linked = f.goal ? plan.goals.find((g) => g.id === f.goal) : undefined;
   const linkedInfo = linked ? goalInfo(linked, plan.milestones, plan.tasks) : undefined;
   const pickGoal = (id: string | null) => {
@@ -172,6 +178,11 @@ export function Editor({
 
   const save = () => {
     plan.apply((p) => saveForm(p, target, f));
+    // A journey from wherever the phone is needs location access; ask once, then work it out.
+    if (travels && !f.from.trim())
+      locationAccess(true)
+        .then((a) => a === 'granted' && refreshTravel())
+        .catch(() => {});
     onClose();
   };
   const remove = () => {
@@ -296,7 +307,16 @@ export function Editor({
                         onChange={(time) => set({ time })}
                       />
                     </Field>
-                    <Field label="Remind me" hint={`You’ll get it at ${fmtT(at)}.`}>
+                    <Field
+                      label="Remind me"
+                      hint={
+                        !travels
+                          ? `You’ll get it at ${fmtT(at)}.`
+                          : trip
+                            ? `The journey takes ${trip}, so you’ll get it at ${fmtT(at)}.`
+                            : `Until Dayli knows the journey, you’ll get it at ${fmtT(at)}.`
+                      }
+                    >
                       <Chips>
                         {LEADS.map((m) => (
                           <Chip
@@ -318,6 +338,56 @@ export function Editor({
                       value={f.leave}
                       onChange={(leave) => set({ leave })}
                     />
+                    {f.leave && (
+                      <Field
+                        label="Going to"
+                        hint={
+                          !travels
+                            ? 'Add a place or address and the alert uses the real journey time.'
+                            : trip
+                              ? 'Dayli checks the journey again on the day.'
+                              : 'Dayli works out the journey when you save.'
+                        }
+                      >
+                        <Input
+                          accessibilityLabel="Going to"
+                          value={f.to}
+                          onChangeText={(to) => set({ to })}
+                          placeholder="School, or an address"
+                        />
+                      </Field>
+                    )}
+                    {travels && (
+                      <>
+                        <Field
+                          label="Leaving from"
+                          hint={
+                            f.from.trim()
+                              ? undefined
+                              : 'Empty means wherever your phone is. Dayli asks to use your location.'
+                          }
+                        >
+                          <Input
+                            accessibilityLabel="Leaving from"
+                            value={f.from}
+                            onChangeText={(from) => set({ from })}
+                            placeholder="Where I am"
+                          />
+                        </Field>
+                        <Field label="Getting there">
+                          <Chips>
+                            {MODES.map((m) => (
+                              <Chip
+                                key={m.value}
+                                label={m.label}
+                                on={f.mode === m.value}
+                                onPress={() => set({ mode: m.value })}
+                              />
+                            ))}
+                          </Chips>
+                        </Field>
+                      </>
+                    )}
                     <Switch
                       title="Keep reminding until I tick it off"
                       sub="Again every 10 minutes"

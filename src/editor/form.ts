@@ -1,4 +1,12 @@
-import type { Category, DayIndex, Fixed, PlanData, Reminder, Task } from '../data/types';
+import type {
+  Category,
+  DayIndex,
+  Fixed,
+  PlanData,
+  Reminder,
+  Task,
+  TravelMode,
+} from '../data/types';
 
 export type Kind = 'flex' | 'fixed' | 'rem';
 
@@ -25,6 +33,10 @@ export type Form = {
   lead: number;
   leave: boolean;
   nag: boolean;
+  /** Leave reminder: where you're going, where from (empty = where the phone is), and how. */
+  to: string;
+  from: string;
+  mode: TravelMode;
 };
 
 export function blankForm(plan: PlanData, defaults: Partial<Form> = {}): Form {
@@ -46,6 +58,9 @@ export function blankForm(plan: PlanData, defaults: Partial<Form> = {}): Form {
     lead: plan.settings.defLead,
     leave: false,
     nag: plan.settings.nNag,
+    to: '',
+    from: '',
+    mode: 'drive',
     ...defaults,
   };
 }
@@ -106,6 +121,9 @@ export function formFor(plan: PlanData, target: EditorTarget): Form {
     lead: r.lead,
     leave: r.leave,
     nag: r.nag,
+    to: r.to ?? '',
+    from: r.from ?? '',
+    mode: r.mode ?? 'drive',
   };
 }
 
@@ -173,6 +191,9 @@ export function saveForm(plan: PlanData, target: EditorTarget, f: Form): PlanDat
       leave: f.leave,
       note: f.notes,
       nag: f.nag,
+      to: f.leave ? f.to.trim() : '',
+      from: f.leave && f.to.trim() ? f.from.trim() : '',
+      mode: f.mode,
     };
     reminders = same
       ? reminders.map((x) => (x.id === target!.id ? { ...x, ...patch, snooze: {} } : x))
