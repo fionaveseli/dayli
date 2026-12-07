@@ -1,5 +1,6 @@
 import { remOn } from '../rules/rules';
 import { fmtT } from '../rules/format';
+import { leadOf, tripLine } from '../rules/travel';
 import type { DayIndex, PlanData, Reminder } from '../data/types';
 
 export const HORIZON_DAYS = 7;
@@ -37,7 +38,8 @@ function at(date: Date, minutes: number): Date {
 function texts(r: Reminder, alertAt: number) {
   const title = r.leave ? `Time to leave · ${fmtT(alertAt)}` : `Reminder · ${fmtT(alertAt)}`;
   const tail = r.leave || r.lead ? ` at ${fmtT(r.time)}` : '';
-  const body = `${r.title}${tail}.${r.note ? ' ' + r.note + '.' : ''}`;
+  const trip = r.leave ? tripLine(r) : null;
+  const body = `${r.title}${tail}.${trip ? ` ${trip.charAt(0).toUpperCase()}${trip.slice(1)}.` : ''}${r.note ? ' ' + r.note + '.' : ''}`;
   return { title, body };
 }
 
@@ -86,7 +88,7 @@ export function snoozeReminder(
   min = SNOOZE_MIN,
 ): Reminder {
   const cur = (r.snooze || {})[day] || 0;
-  const base = r.time - r.lead + cur;
+  const base = r.time - leadOf(r) + cur;
   const next = Math.max(base, nowMin) + min;
-  return { ...r, snooze: { ...(r.snooze || {}), [day]: next - (r.time - r.lead) } };
+  return { ...r, snooze: { ...(r.snooze || {}), [day]: next - (r.time - leadOf(r)) } };
 }

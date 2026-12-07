@@ -49,6 +49,26 @@ export type Reminder = {
   doneDays: DayIndex[];
   nag: boolean;
   snooze?: Record<number, number>;
+  /** "Time to leave": where you're going. With it, the alert uses the journey time, not `lead`. */
+  to?: string;
+  /** Where you leave from. Empty means wherever the phone is. */
+  from?: string;
+  mode?: TravelMode;
+  /** The last journey worked out for this trip. */
+  trip?: Trip;
+};
+
+export type TravelMode = 'drive' | 'transit' | 'walk' | 'cycle';
+
+/** A journey time, and the trip it was worked out for. */
+export type Trip = {
+  min: number;
+  /** `tripKey` of the reminder when it was worked out: a changed place or mode makes it stale. */
+  key: string;
+  /** When it was worked out, as an ISO time. */
+  at: string;
+  /** True when it came from a route service (traffic and timetables), false for a distance estimate. */
+  live: boolean;
 };
 
 /** A bigger thing the user is working toward. `due` is a local `YYYY-MM-DD` date, or null for ongoing. */
