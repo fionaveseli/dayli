@@ -116,6 +116,23 @@ describe('rows and sync', () => {
     expect(back.tasks[0].updatedAt).toBe('2026-11-02T08:00:00.000000+00:00');
   });
 
+  it('round-trips where a leave reminder goes and its journey', () => {
+    const trip = { min: 25, key: 'transit||school', at: '2026-11-02T08:00:00.000Z', live: true };
+    const plan = {
+      ...SAMPLE_PLAN,
+      reminders: SAMPLE_PLAN.reminders.map((r) =>
+        r.leave ? { ...r, to: 'School', from: '', mode: 'transit' as const, trip } : r,
+      ),
+    };
+    const back = toView(fromRows(server(migrateWeekPlan(plan, MON))), MON);
+    expect(back.reminders.find((r) => r.leave)).toMatchObject({
+      to: 'School',
+      mode: 'transit',
+      trip,
+    });
+    expect(back.reminders.find((r) => !r.leave)!.to).toBeUndefined();
+  });
+
   it('round-trips goals and milestones, and sends goals before their milestones', () => {
     const dated = { ...migrateWeekPlan(SAMPLE_PLAN, MON), goals: GOALS0, milestones: MILESTONES0 };
     const rows = toRows(dated);
