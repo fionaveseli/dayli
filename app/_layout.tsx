@@ -24,6 +24,7 @@ import { ThemeProvider, useTheme } from '../src/theme';
 import { WidgetSync } from '../src/widgets';
 import { LeaveSync } from '../src/leave';
 import { CalendarSyncProvider } from '../src/calsync';
+import { TravelSync } from '../src/travel';
 
 function Shell() {
   const { dark, colors } = useTheme();
@@ -69,6 +70,7 @@ export default function RootLayout() {
                   <Notifier />
                   <WidgetSync />
                   <LeaveSync />
+                  <TravelSync />
                   <Autopilot />
                   <Shell />
                 </EditorProvider>

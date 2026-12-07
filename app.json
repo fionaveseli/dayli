@@ -37,6 +37,12 @@
         {
           "microphonePermission": "Dayli uses the microphone for voice notes, so you can say your week instead of typing it."
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Dayli uses your location to work out how long the journey takes before a time-to-leave alert. Where you are is never stored."
+        }
       ]
     ],
     "experiments": { "typedRoutes": true }
