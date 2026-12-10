@@ -4,7 +4,17 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, Segmented, Text } from '../components';
-import { dateLine, dayIndexOf, dayInfo, fmtD, fmtT, greetingFor, remOn, toLine } from '../rules';
+import {
+  dateLine,
+  dayIndexOf,
+  dayInfo,
+  fmtD,
+  fmtT,
+  greetingFor,
+  placeRemOn,
+  remOn,
+  toLine,
+} from '../rules';
 import { spacing, useTheme } from '../theme';
 import { useEditor } from '../editor';
 import { MorningPlan, NudgeCard, RolloverAsk, StuckCard } from '../autopilot';
@@ -64,10 +74,11 @@ export function TodayChecklist({ now }: { now?: Date }) {
 
   const info = dayInfo(plan, day);
   const reminders = remOn(plan, day);
+  const places = placeRemOn(plan, day);
   const open = info.flex.filter((t) => !t.done);
   const done = info.flex.filter((t) => t.done);
   const anytime = info.flex.filter((t) => t.time == null).sort((x, y) => +x.done - +y.done);
-  const remLeft = reminders.filter((r) => !r.done).length;
+  const remLeft = [...reminders, ...places].filter((r) => !r.done).length;
   const next = reminders.find((r) => !r.done && r.at >= minutes);
   const leave = reminders.find((r) => r.leave && !r.done);
 
@@ -95,7 +106,13 @@ export function TodayChecklist({ now }: { now?: Date }) {
           <SectionHead
             title="Don't forget"
             icon="bell"
-            note={remLeft ? `${remLeft} left today` : reminders.length ? 'All done' : undefined}
+            note={
+              remLeft
+                ? `${remLeft} left today`
+                : reminders.length + places.length
+                  ? 'All done'
+                  : undefined
+            }
           />
           <View style={{ gap: 8 }}>
             {reminders.map((r) => (
@@ -108,7 +125,19 @@ export function TodayChecklist({ now }: { now?: Date }) {
                 onOpen={() => openEditor({ kind: 'rem', id: r.id })}
               />
             ))}
-            {reminders.length === 0 && <Text tone="muted">Nothing to remember today.</Text>}
+            {places.map((r) => (
+              <ReminderRow
+                key={r.id}
+                reminder={r}
+                next={false}
+                missed={false}
+                onToggle={() => plan.toggleReminder(r.id, day)}
+                onOpen={() => openEditor({ kind: 'rem', id: r.id })}
+              />
+            ))}
+            {reminders.length + places.length === 0 && (
+              <Text tone="muted">Nothing to remember today.</Text>
+            )}
           </View>
         </Card>
 

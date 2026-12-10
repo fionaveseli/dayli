@@ -44,7 +44,7 @@ export function groupTasks(plan: PlanData, today: DayIndex, cat: CatFilter = 'al
       .filter(by(cat)),
     dump: open.filter((t) => t.day == null).filter(by(cat)),
     rem: plan.reminders
-      .map((r) => ({ ...r, at: r.time - leadOf(r), done: false }))
+      .map((r) => ({ ...r, at: r.place ? 24 * 60 : r.time - leadOf(r), done: false }))
       .sort((a, b) => a.at - b.at)
       .filter(by(cat)),
     done: plan.tasks.filter((t) => t.done).filter(by(cat)),
