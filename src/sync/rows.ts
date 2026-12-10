@@ -1,4 +1,4 @@
-import type { Settings, TravelMode, Trip } from '../data/types';
+import type { ReminderPlace, Settings, TravelMode, Trip } from '../data/types';
 import { SETTINGS0 } from '../data/sample';
 import type {
   DatedChapter,
@@ -93,6 +93,7 @@ export function toRows(p: DatedPlan): Row[] {
         travel_from: (r.to && r.from) || '',
         travel_mode: (r.to && r.mode) || 'drive',
         trip: (r.to && r.trip) || null,
+        place: r.place ?? null,
       },
     });
   for (const c of p.chapters)
@@ -215,6 +216,7 @@ export function fromRows(db: Record<Table, DbRow[]>): DatedPlan {
             ...(r.trip ? { trip: r.trip as Trip } : {}),
           }
         : {}),
+      ...(r.place ? { place: r.place as ReminderPlace } : {}),
       ...metaOf(r),
     })),
     chapters: chapters.map((r): DatedChapter => ({

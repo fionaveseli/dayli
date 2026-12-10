@@ -62,10 +62,13 @@ export function loadOf(planned: number, free: number): Load {
   };
 }
 
-/** Reminders for a day with their alert time (`at`, including snooze) and done state. */
+/**
+ * Timed reminders for a day with their alert time (`at`, including snooze) and done state.
+ * Place reminders have no clock; see `placeRemOn`.
+ */
 export function remOn(S: PlanData, d: DayIndex, wk = 0): ReminderWithAt[] {
   return (S.reminders || [])
-    .filter((r) => r.days.includes(d))
+    .filter((r) => !r.place && r.days.includes(d))
     .map((r) => {
       const sn = wk === 0 ? (r.snooze || {})[d] || 0 : 0;
       return {

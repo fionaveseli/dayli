@@ -63,3 +63,52 @@ describe('editor form', () => {
     expect(off.reminders.find((x) => x.id === m.id)).toMatchObject({ to: '', from: '' });
   });
 });
+
+describe('editor form, place reminders', () => {
+  const base = {
+    ...blankForm(plan),
+    kind: 'rem' as const,
+    title: 'Call mum',
+    where: 'place' as const,
+  };
+
+  it('needs a place name or a position', () => {
+    expect(canSave(base)).toBe(false);
+    expect(canSave({ ...base, place: 'Office' })).toBe(true);
+    expect(canSave({ ...base, placeAt: { lat: 1, lng: 2 }, placePinned: true })).toBe(true);
+  });
+
+  it('saves the place and drops the clock-only parts', () => {
+    const next = saveForm(plan, null, {
+      ...base,
+      place: '',
+      placeOn: 'arrive',
+      placeAt: { lat: 1, lng: 2 },
+      placePinned: true,
+      leave: true,
+      nag: true,
+    });
+    const r = next.reminders[next.reminders.length - 1];
+    expect(r).toMatchObject({
+      leave: false,
+      nag: false,
+      place: { name: 'this place', on: 'arrive', at: { lat: 1, lng: 2 }, pinned: true },
+    });
+    const back = formFor(next, { kind: 'rem', id: r.id });
+    expect(back).toMatchObject({ where: 'place', placeOn: 'arrive', placePinned: true });
+  });
+
+  it('turns a place reminder back into a timed one', () => {
+    const withPlace = saveForm(plan, null, { ...base, place: 'Office' });
+    const id = withPlace.reminders[withPlace.reminders.length - 1].id;
+    const timed = saveForm(
+      withPlace,
+      { kind: 'rem', id },
+      {
+        ...formFor(withPlace, { kind: 'rem', id }),
+        where: 'time',
+      },
+    );
+    expect(timed.reminders.find((r) => r.id === id)!.place).toBeUndefined();
+  });
+});

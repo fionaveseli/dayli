@@ -25,6 +25,9 @@ import { WidgetSync } from '../src/widgets';
 import { LeaveSync } from '../src/leave';
 import { CalendarSyncProvider } from '../src/calsync';
 import { TravelSync } from '../src/travel';
+import { PlaceSync } from '../src/places';
+// Registers the background task for place reminders as the app starts.
+import '../src/places/task';
 
 function Shell() {
   const { dark, colors } = useTheme();
@@ -71,6 +74,7 @@ export default function RootLayout() {
                   <WidgetSync />
                   <LeaveSync />
                   <TravelSync />
+                  <PlaceSync />
                   <Autopilot />
                   <Shell />
                 </EditorProvider>

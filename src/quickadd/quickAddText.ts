@@ -1,5 +1,5 @@
 import type { DayIndex, PlanData, Reminder, Task } from '../data/types';
-import { fmtT, parseReminder } from '../rules';
+import { fmtT, knownPlace, parsePlaceReminder, parseReminder, placeLine } from '../rules';
 
 export type QuickAddOptions = {
   /** Day the item lands on; null puts a task in the brain dump. */
@@ -14,10 +14,39 @@ const newId = (p: string) =>
   `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** One line becomes a reminder ("remind me at 4 to…") or a 30 minute flexible task. */
+/**
+ * One line becomes a reminder ("remind me at 4 to…", "remind me when I leave the office to…")
+ * or a 30 minute flexible task.
+ */
 export function quickAdd(plan: PlanData, text: string, opts: QuickAddOptions): QuickAddResult {
   const v = text.trim();
   if (!v) return null;
+  const atPlace = parsePlaceReminder(v);
+  if (atPlace) {
+    const at = knownPlace(plan.reminders, atPlace.place);
+    const place = { name: atPlace.place, on: atPlace.on, ...(at ? { at } : {}) };
+    const reminder: Reminder = {
+      id: newId('r'),
+      title: atPlace.title,
+      days: [opts.day ?? 0],
+      time: 1080,
+      lead: 0,
+      leave: false,
+      note: '',
+      cat: 'personal',
+      doneDays: [],
+      nag: false,
+      place,
+    };
+    const line = placeLine(place);
+    const set = `Reminder set: ${line.charAt(0).toLowerCase()}${line.slice(1)}.`;
+    const message = !plan.settings.placeOn
+      ? `${set} Place reminders are off; tap it to turn them on.`
+      : at
+        ? set
+        : `${set} If Dayli can’t find ${place.name}, tap it and use where you are.`;
+    return { plan: { ...plan, reminders: [...plan.reminders, reminder] }, message };
+  }
   const parsed = parseReminder(v);
   if (parsed || opts.remOnly) {
     const base = parsed ?? { title: cap(v), time: 1080, lead: 0, leave: false };
