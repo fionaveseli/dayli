@@ -47,4 +47,19 @@ describe('editor form', () => {
     const next = deleteTarget(plan, { kind: 'rem', id: r.id });
     expect(next.reminders.find((x) => x.id === r.id)).toBeUndefined();
   });
+
+  it('keeps where a leave reminder goes, and drops it when it is not a leave', () => {
+    const m = plan.reminders.find((r) => r.leave)!;
+    const target = { kind: 'rem' as const, id: m.id };
+    const f = formFor(plan, target);
+    expect(f).toMatchObject({ to: '', from: '', mode: 'drive' });
+    const next = saveForm(plan, target, { ...f, to: ' School ', from: '', mode: 'transit' });
+    expect(next.reminders.find((x) => x.id === m.id)).toMatchObject({
+      to: 'School',
+      from: '',
+      mode: 'transit',
+    });
+    const off = saveForm(next, target, { ...formFor(next, target), leave: false });
+    expect(off.reminders.find((x) => x.id === m.id)).toMatchObject({ to: '', from: '' });
+  });
 });

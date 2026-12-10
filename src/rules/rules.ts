@@ -12,6 +12,7 @@ import type {
   Settings,
 } from '../data/types';
 import { DAYF, fmtD } from './format';
+import { leadOf } from './travel';
 
 export function fixedOn(fixed: Fixed[], d: DayIndex): Fixed[] {
   return fixed.filter((f) => f.days.includes(d)).sort((a, b) => a.start - b.start);
@@ -69,7 +70,7 @@ export function remOn(S: PlanData, d: DayIndex, wk = 0): ReminderWithAt[] {
       const sn = wk === 0 ? (r.snooze || {})[d] || 0 : 0;
       return {
         ...r,
-        at: r.time - r.lead + sn,
+        at: r.time - leadOf(r) + sn,
         done: wk === 0 && (r.doneDays || []).includes(d),
       };
     })

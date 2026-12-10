@@ -1,4 +1,4 @@
-import type { Settings } from '../data/types';
+import type { Settings, TravelMode, Trip } from '../data/types';
 import { SETTINGS0 } from '../data/sample';
 import type {
   DatedChapter,
@@ -88,6 +88,11 @@ export function toRows(p: DatedPlan): Row[] {
         ends_on: r.endsOn,
         done_on: [...r.doneOn].sort(),
         snooze: r.snoozeOn,
+        // A trip is kept only with a destination, so a row reads back as it was written.
+        travel_to: r.to || '',
+        travel_from: (r.to && r.from) || '',
+        travel_mode: (r.to && r.mode) || 'drive',
+        trip: (r.to && r.trip) || null,
       },
     });
   for (const c of p.chapters)
@@ -202,6 +207,14 @@ export function fromRows(db: Record<Table, DbRow[]>): DatedPlan {
       endsOn: (r.ends_on as string | null) ?? null,
       doneOn: (r.done_on as string[]) ?? [],
       snoozeOn: (r.snooze as Record<string, number>) ?? {},
+      ...(r.travel_to
+        ? {
+            to: r.travel_to as string,
+            from: (r.travel_from as string) ?? '',
+            mode: (r.travel_mode as TravelMode) ?? 'drive',
+            ...(r.trip ? { trip: r.trip as Trip } : {}),
+          }
+        : {}),
       ...metaOf(r),
     })),
     chapters: chapters.map((r): DatedChapter => ({

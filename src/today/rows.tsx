@@ -4,7 +4,7 @@ import { Animated, Pressable, View } from 'react-native';
 
 import { Checkbox, Text } from '../components';
 import type { Fixed, ReminderWithAt, Task } from '../data/types';
-import { CATS, fmtD, fmtT, toLine } from '../rules';
+import { CATS, fmtD, fmtT, toLine, tripLine } from '../rules';
 import { radii, toneColors, useTheme } from '../theme';
 
 function Dot({ cat }: { cat: Task['cat'] }) {
@@ -155,8 +155,9 @@ export function ReminderRow({
 }) {
   const { colors: c } = useTheme();
   const r = reminder;
+  const trip = r.leave ? tripLine(r) : null;
   const sub = r.leave
-    ? `Leave at ${fmtT(r.at)} for ${fmtT(r.time)}`
+    ? `Leave at ${fmtT(r.at)} for ${fmtT(r.time)}${trip ? ` · ${trip}` : ''}`
     : r.lead
       ? `Heads-up ${fmtD(r.lead)} before ${fmtT(r.time)}`
       : null;

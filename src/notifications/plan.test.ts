@@ -29,6 +29,15 @@ describe('planNotifications', () => {
     expect(n.body).toBe(`${r.title} at 17:00.`);
   });
 
+  it('uses the journey time when it is known', () => {
+    const r = { ...base, days: [0], time: 17 * 60, lead: 60, leave: true, nag: false, note: '' };
+    const to = { ...r, to: 'School', from: 'Office', mode: 'drive' as const };
+    const trip = { min: 20, key: 'drive|office|school', at: mon.toISOString(), live: true };
+    const [n] = planNotifications(withReminders([{ ...to, trip }]), mon);
+    expect(n.title).toBe('Time to leave · 16:35');
+    expect(n.body).toBe(`${r.title} at 17:00. 20 min by car.`);
+  });
+
   it('repeats a nag reminder until ticked', () => {
     const r = { ...base, days: [0], time: 9 * 60, lead: 0, nag: true };
     expect(planNotifications(withReminders([r]), mon)).toHaveLength(4);
