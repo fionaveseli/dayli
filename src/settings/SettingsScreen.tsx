@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip, Segmented, Text, TimeField, Toggle } from '../components';
 import type { Settings } from '../data/types';
 import { DAYF, fmtD, fmtT } from '../rules';
+import { placeAccess } from '../places/device';
 import { usePlan } from '../store';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -73,6 +74,19 @@ export function SettingsScreen() {
   const router = useRouter();
   const { settings: st, setSettings } = usePlan();
   const set = (p: Partial<Settings>) => setSettings(p);
+  const [placeNote, setPlaceNote] = useState('');
+  // Turning place reminders on asks for location all the time; without it they stay off.
+  const setPlaces = async (on: boolean) => {
+    setPlaceNote('');
+    if (!on) return set({ placeOn: false });
+    const a = await placeAccess(true).catch(() => 'denied' as const);
+    if (a === 'always') return set({ placeOn: true });
+    setPlaceNote(
+      a === 'inUse'
+        ? 'Dayli needs location set to Always (iPhone) or Allow all the time (Android) to notice places while it’s closed. Change it in the phone’s Settings.'
+        : 'Location is off for Dayli. Allow it in the phone’s Settings, then try again.',
+    );
+  };
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 22 }}>
@@ -202,6 +216,17 @@ export function SettingsScreen() {
             value={st.nCritical}
             onChange={(nCritical) => set({ nCritical })}
           />
+          <Switch
+            title="Place reminders"
+            sub="“When I leave the office”: Dayli uses your location, even when it’s closed. Only the places you pick are saved."
+            value={!!st.placeOn}
+            onChange={setPlaces}
+          />
+          {placeNote ? (
+            <Text variant="small" tone="muted" accessibilityLiveRegion="polite">
+              {placeNote}
+            </Text>
+          ) : null}
           <Row title="Default heads-up" sub="How early new reminders go off">
             <Chips>
               {[0, 10, 30, 60].map((m) => (

@@ -133,6 +133,17 @@ describe('rows and sync', () => {
     expect(back.reminders.find((r) => !r.leave)!.to).toBeUndefined();
   });
 
+  it('round-trips a place reminder', () => {
+    const place = { name: 'the office', on: 'leave' as const, at: { lat: 1, lng: 2 } };
+    const plan = {
+      ...SAMPLE_PLAN,
+      reminders: SAMPLE_PLAN.reminders.map((r, i) => (i === 0 ? { ...r, place } : r)),
+    };
+    const back = toView(fromRows(server(migrateWeekPlan(plan, MON))), MON);
+    expect(back.reminders[0].place).toEqual(place);
+    expect(back.reminders[1].place).toBeUndefined();
+  });
+
   it('round-trips goals and milestones, and sends goals before their milestones', () => {
     const dated = { ...migrateWeekPlan(SAMPLE_PLAN, MON), goals: GOALS0, milestones: MILESTONES0 };
     const rows = toRows(dated);

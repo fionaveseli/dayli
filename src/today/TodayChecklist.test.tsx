@@ -43,6 +43,18 @@ describe('TodayChecklist', () => {
     expect(getByText('Done today')).toBeTruthy();
   });
 
+  it('lists a place reminder under Don’t forget, without a clock', async () => {
+    const { getByLabelText, getByText } = await renderToday();
+    const input = getByLabelText('Add something, or "remind me at 4 to…"');
+    await fireEvent.changeText(input, 'remind me when I leave the office to call mum');
+    await fireEvent(input, 'submitEditing');
+    await waitFor(() => expect(getByText('Call mum')).toBeTruthy());
+    expect(
+      getByText('When you leave the office · Dayli is still looking for this place'),
+    ).toBeTruthy();
+    expect(getByLabelText('At a place')).toBeTruthy();
+  });
+
   it('moves a task to Done today when ticked', async () => {
     const { getByLabelText, getByText } = await renderToday();
     await fireEvent.press(getByText('Checklist'));

@@ -41,9 +41,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Dayli uses your location to work out how long the journey takes before a time-to-leave alert. Where you are is never stored."
+          "locationWhenInUsePermission": "Dayli uses your location to work out how long the journey takes before a time-to-leave alert. Where you are is never stored.",
+          "locationAlwaysAndWhenInUsePermission": "For place reminders you turn on, Dayli notices when you arrive at or leave those places, even when it is closed. Only the places you pick are saved, never where you go.",
+          "isAndroidBackgroundLocationEnabled": true
         }
-      ]
+      ],
+      "expo-task-manager"
     ],
     "experiments": { "typedRoutes": true }
   }

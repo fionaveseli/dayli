@@ -32,6 +32,7 @@ export const SETTINGS0: Settings = {
   rollAsk: false,
   capGuard: true,
   planTime: 480,
+  placeOn: false,
 };
 
 export const FIXED0: Fixed[] = [

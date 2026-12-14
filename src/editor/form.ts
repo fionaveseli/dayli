@@ -2,6 +2,7 @@ import type {
   Category,
   DayIndex,
   Fixed,
+  PlaceTrigger,
   PlanData,
   Reminder,
   Task,
@@ -37,6 +38,14 @@ export type Form = {
   to: string;
   from: string;
   mode: TravelMode;
+  /** Reminder: at a time, or when you arrive at or leave a place. */
+  where: 'time' | 'place';
+  place: string;
+  placeOn: PlaceTrigger;
+  /** The place's position, once found or picked on the spot. */
+  placeAt: { lat: number; lng: number } | null;
+  /** The position was picked on the spot, not looked up from the name. */
+  placePinned: boolean;
 };
 
 export function blankForm(plan: PlanData, defaults: Partial<Form> = {}): Form {
@@ -61,6 +70,11 @@ export function blankForm(plan: PlanData, defaults: Partial<Form> = {}): Form {
     to: '',
     from: '',
     mode: 'drive',
+    where: 'time',
+    place: '',
+    placeOn: 'leave',
+    placeAt: null,
+    placePinned: false,
     ...defaults,
   };
 }
@@ -124,11 +138,21 @@ export function formFor(plan: PlanData, target: EditorTarget): Form {
     to: r.to ?? '',
     from: r.from ?? '',
     mode: r.mode ?? 'drive',
+    where: r.place ? 'place' : 'time',
+    place: r.place?.name ?? '',
+    placeOn: r.place?.on ?? 'leave',
+    placeAt: r.place?.at ?? null,
+    placePinned: !!r.place?.pinned,
   };
 }
 
 export const canSave = (f: Form) =>
-  f.title.trim() !== '' && (f.kind === 'flex' || f.days.length > 0);
+  f.title.trim() !== '' &&
+  (f.kind === 'flex' || f.days.length > 0) &&
+  !(f.kind === 'rem' && f.where === 'place' && !f.place.trim() && !f.placeAt);
+
+/** The name a place reminder shows, when the place was picked on the spot without one. */
+export const HERE = 'this place';
 
 const newId = (p: string) =>
   `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -181,6 +205,32 @@ export function saveForm(plan: PlanData, target: EditorTarget, f: Form): PlanDat
     fixed = same
       ? fixed.map((x) => (x.id === target!.id ? { ...x, ...patch } : x))
       : [...fixed, { id: newId('f'), ...patch } as Fixed];
+  } else if (f.where === 'place') {
+    // A place has no clock, journey or repeat alerts: it goes off once as you get there or leave.
+    const place = {
+      name: f.place.trim() || HERE,
+      on: f.placeOn,
+      ...(f.placeAt ? { at: f.placeAt } : {}),
+      ...(f.placeAt && f.placePinned ? { pinned: true } : {}),
+    };
+    const patch = {
+      title,
+      cat: f.cat,
+      days,
+      time: f.time,
+      lead: 0,
+      leave: false,
+      note: f.notes,
+      nag: false,
+      to: '',
+      from: '',
+      mode: f.mode,
+      trip: undefined,
+      place,
+    };
+    reminders = same
+      ? reminders.map((x) => (x.id === target!.id ? { ...x, ...patch, snooze: {} } : x))
+      : [...reminders, { id: newId('r'), doneDays: [], ...patch } as Reminder];
   } else {
     const patch = {
       title,
@@ -194,6 +244,7 @@ export function saveForm(plan: PlanData, target: EditorTarget, f: Form): PlanDat
       to: f.leave ? f.to.trim() : '',
       from: f.leave && f.to.trim() ? f.from.trim() : '',
       mode: f.mode,
+      place: undefined,
     };
     reminders = same
       ? reminders.map((x) => (x.id === target!.id ? { ...x, ...patch, snooze: {} } : x))

@@ -56,6 +56,20 @@ export type Reminder = {
   mode?: TravelMode;
   /** The last journey worked out for this trip. */
   trip?: Trip;
+  /** A place reminder: it comes when you arrive at or leave this place, not at `time`. */
+  place?: ReminderPlace;
+};
+
+/** Arriving at or leaving a place. */
+export type PlaceTrigger = 'arrive' | 'leave';
+
+/** Where a place reminder goes off. `at` is unset until the place is found (or picked on the spot). */
+export type ReminderPlace = {
+  name: string;
+  on: PlaceTrigger;
+  at?: { lat: number; lng: number };
+  /** Picked on the spot ("use where I am"), so renaming it keeps the position. */
+  pinned?: boolean;
 };
 
 export type TravelMode = 'drive' | 'transit' | 'walk' | 'cycle';
@@ -136,6 +150,8 @@ export type Settings = {
   planTime: number;
   /** IANA time zone, e.g. `Europe/Tirane`. */
   timeZone?: string;
+  /** Place reminders ("when I leave the office"). Off until the user turns them on. */
+  placeOn?: boolean;
 };
 
 /** What the daily autopilot has already done. Dates are local `YYYY-MM-DD`. */
@@ -172,3 +188,4 @@ export type DayInfo = {
 export type Gap = { s: number; e: number };
 export type RolloverMove = { t: Task; to: DayIndex | null; why: string };
 export type ParsedReminder = { title: string; time: number; lead: number; leave: boolean };
+export type ParsedPlaceReminder = { title: string; place: string; on: PlaceTrigger };

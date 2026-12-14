@@ -10,7 +10,9 @@ export const ACTION_DONE = 'done';
 export const ACTION_SNOOZE = 'snooze';
 export const PLAN_CATEGORY = 'plan';
 export const ACTION_APPROVE = 'approve';
-const CHANNEL = 'reminders';
+/** Place reminders: only Done, since a place can't be snoozed. */
+export const PLACE_CATEGORY = 'place';
+export const CHANNEL = 'reminders';
 // iOS keeps at most 64 pending local notifications.
 const MAX_PENDING = 60;
 
@@ -31,6 +33,9 @@ export function setupNotifications() {
         buttonTitle: 'Snooze 10 min',
         options: { opensAppToForeground: false },
       },
+    ]),
+    Notifications.setNotificationCategoryAsync(PLACE_CATEGORY, [
+      { identifier: ACTION_DONE, buttonTitle: 'Done', options: { opensAppToForeground: false } },
     ]),
     Notifications.setNotificationCategoryAsync(PLAN_CATEGORY, [
       {

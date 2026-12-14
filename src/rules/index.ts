@@ -11,3 +11,4 @@ export * from './nudges';
 export * from './widget';
 export * from './leave';
 export * from './travel';
+export * from './places';

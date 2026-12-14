@@ -46,3 +46,38 @@ describe('quickAdd', () => {
     });
   });
 });
+
+describe('quickAdd, place reminders', () => {
+  it('turns "remind me when I leave the office to…" into a place reminder', () => {
+    const r = quickAdd(SAMPLE_PLAN, 'remind me when I leave the office to call mum', { day: 1 })!;
+    const added = r.plan.reminders[r.plan.reminders.length - 1];
+    expect(added).toMatchObject({
+      title: 'Call mum',
+      days: [1],
+      place: { name: 'the office', on: 'leave' },
+    });
+    expect(added.place!.at).toBeUndefined();
+    expect(r.message).toBe(
+      'Reminder set: when you leave the office. Place reminders are off; tap it to turn them on.',
+    );
+  });
+
+  it('reuses a place it already knows', () => {
+    const at = { lat: 1, lng: 2 };
+    const plan = {
+      ...SAMPLE_PLAN,
+      settings: { ...SAMPLE_PLAN.settings, placeOn: true },
+      reminders: [
+        ...SAMPLE_PLAN.reminders,
+        { ...SAMPLE_PLAN.reminders[0], id: 'x', place: { name: 'Gym', on: 'arrive' as const, at } },
+      ],
+    };
+    const r = quickAdd(plan, 'remind me to stretch when I get to the gym', { day: 0 })!;
+    expect(r.plan.reminders[r.plan.reminders.length - 1].place).toEqual({
+      name: 'the gym',
+      on: 'arrive',
+      at,
+    });
+    expect(r.message).toBe('Reminder set: when you get to the gym.');
+  });
+});

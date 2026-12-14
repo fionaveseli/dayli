@@ -4,7 +4,7 @@ import { Animated, Pressable, View } from 'react-native';
 
 import { Checkbox, Text } from '../components';
 import type { Fixed, ReminderWithAt, Task } from '../data/types';
-import { CATS, fmtD, fmtT, toLine, tripLine } from '../rules';
+import { CATS, fmtD, fmtT, placeLine, toLine, tripLine } from '../rules';
 import { radii, toneColors, useTheme } from '../theme';
 
 function Dot({ cat }: { cat: Task['cat'] }) {
@@ -156,11 +156,13 @@ export function ReminderRow({
   const { colors: c } = useTheme();
   const r = reminder;
   const trip = r.leave ? tripLine(r) : null;
-  const sub = r.leave
-    ? `Leave at ${fmtT(r.at)} for ${fmtT(r.time)}${trip ? ` · ${trip}` : ''}`
-    : r.lead
-      ? `Heads-up ${fmtD(r.lead)} before ${fmtT(r.time)}`
-      : null;
+  const sub = r.place
+    ? placeLine(r.place) + (r.place.at ? '' : ' · Dayli is still looking for this place')
+    : r.leave
+      ? `Leave at ${fmtT(r.at)} for ${fmtT(r.time)}${trip ? ` · ${trip}` : ''}`
+      : r.lead
+        ? `Heads-up ${fmtD(r.lead)} before ${fmtT(r.time)}`
+        : null;
   const meta = [sub, r.note || null].filter(Boolean).join(' · ') || 'Reminder at the time';
   return (
     <Pressable
@@ -182,9 +184,15 @@ export function ReminderRow({
       }}
     >
       <Checkbox checked={r.done} onChange={onToggle} label={`Done: ${r.title}`} />
-      <Text variant="label" style={{ width: 48 }}>
-        {fmtT(r.at)}
-      </Text>
+      {r.place ? (
+        <View style={{ width: 48 }} accessibilityLabel="At a place">
+          <Ionicons name="location-outline" size={18} color={c.ink2} />
+        </View>
+      ) : (
+        <Text variant="label" style={{ width: 48 }}>
+          {fmtT(r.at)}
+        </Text>
+      )}
       <View style={{ flex: 1, paddingVertical: 4 }}>
         <Text
           variant="h3"
