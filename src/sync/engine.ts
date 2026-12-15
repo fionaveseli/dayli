@@ -48,16 +48,37 @@ const metaFrom = (r: DbRow): Meta & { id: string } => ({
   updatedAt: r.updated_at as string,
 });
 
-/** Send the changes. An update only goes through if the row still has the `updated_at` we read. */
+/**
+ * Send the changes. An update only goes through if the row still has the `updated_at` we read.
+ * If the connection drops partway, the error carries what did get through (`partial`), so the
+ * next try does not send it again.
+ */
 export async function pushChanges(
   client: SupabaseClient,
   userId: string,
   changes: Changes,
   synced: Synced,
 ): Promise<PushResult> {
-  const next: Synced = { ...synced };
-  const metas = new Map<string, Meta & { id?: string }>();
-  let conflict = false;
+  const sent: PushResult = { synced: { ...synced }, metas: new Map(), conflict: false };
+  try {
+    return await send(client, userId, changes, sent);
+  } catch (e) {
+    throw Object.assign(e instanceof Error ? e : new Error(String(e)), { partial: sent });
+  }
+}
+
+/** What got through before a push failed, if anything. */
+export const partialOf = (e: unknown): PushResult | undefined =>
+  (e as { partial?: PushResult } | null)?.partial;
+
+async function send(
+  client: SupabaseClient,
+  userId: string,
+  changes: Changes,
+  sent: PushResult,
+): Promise<PushResult> {
+  const next = sent.synced;
+  const metas = sent.metas;
 
   for (const r of changes.add) {
     const { data, error } = await client
@@ -81,7 +102,7 @@ export async function pushChanges(
       .select();
     if (error) throw error;
     if (!data?.length) {
-      conflict = true;
+      sent.conflict = true;
       continue;
     }
     metas.set(rowKey(r), metaFrom(data[0] as DbRow));
@@ -94,5 +115,5 @@ export async function pushChanges(
     if (error) throw error;
     delete next[k];
   }
-  return { synced: next, metas, conflict };
+  return sent;
 }
