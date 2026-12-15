@@ -52,7 +52,7 @@ describe('TodayChecklist', () => {
     expect(
       getByText('When you leave the office · Dayli is still looking for this place'),
     ).toBeTruthy();
-    expect(getByLabelText('At a place')).toBeTruthy();
+    expect(getByLabelText(/, at a place,/)).toBeTruthy();
   });
 
   it('moves a task to Done today when ticked', async () => {
@@ -85,7 +85,7 @@ describe('editor from Today', () => {
   it('opens a task in the editor and saves a new title', async () => {
     const { getByLabelText, getByText, findByText, queryByText } = await renderToday();
     await fireEvent.press(getByText('Checklist'));
-    await fireEvent.press(getByLabelText('Edit Improve watercolor canvas'));
+    await fireEvent.press(getByLabelText(/^Edit Improve watercolor canvas,/));
     expect(await findByText('Edit task')).toBeTruthy();
     await fireEvent.changeText(getByLabelText('Title'), 'Finish watercolor canvas');
     await fireEvent.press(getByText('Save'));
@@ -96,7 +96,7 @@ describe('editor from Today', () => {
   it('deletes a task', async () => {
     const { getByLabelText, getByText, findByText, queryByText } = await renderToday();
     await fireEvent.press(getByText('Checklist'));
-    await fireEvent.press(getByLabelText('Edit Improve watercolor canvas'));
+    await fireEvent.press(getByLabelText(/^Edit Improve watercolor canvas,/));
     await findByText('Edit task');
     await fireEvent.press(getByText('Delete'));
     await waitFor(() => expect(queryByText('Improve watercolor canvas')).toBeNull());

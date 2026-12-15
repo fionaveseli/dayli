@@ -181,7 +181,7 @@ export function CalendarScreen({ now }: { now?: Date }) {
 
         {reminders.length > 0 && (
           <View style={{ gap: 6 }}>
-            <Text variant="h3">Reminders</Text>
+            <Text variant="h3" accessibilityRole="header">Reminders</Text>
             {reminders.map((r) => (
               <Text key={r.id} tone="muted">
                 {fmtT(r.at)} · {r.title}
@@ -191,7 +191,7 @@ export function CalendarScreen({ now }: { now?: Date }) {
         )}
 
         <View style={{ gap: 8 }}>
-          <Text variant="h3">Flexible this day</Text>
+          <Text variant="h3" accessibilityRole="header">Flexible this day</Text>
           {items.map((t) => (
             <FlexCard
               key={t.id}
@@ -220,7 +220,7 @@ export function CalendarScreen({ now }: { now?: Date }) {
 
         {dump.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Text variant="h3">From your brain dump</Text>
+            <Text variant="h3" accessibilityRole="header">From your brain dump</Text>
             {dump.slice(0, 4).map((t) => (
               <FlexCard
                 key={t.id}
