@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '../components';
+import { useReducedMotion } from '../feel';
 import { hit, useTheme } from '../theme';
 
 /** A small bottom sheet for short choices. */
@@ -18,8 +19,9 @@ export function Sheet({
 }) {
   const { colors: c } = useTheme();
   const insets = useSafeAreaInsets();
+  const still = useReducedMotion();
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType={still ? 'fade' : 'slide'} onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityLabel="Close"

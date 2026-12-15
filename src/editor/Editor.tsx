@@ -24,6 +24,7 @@ import {
   tripLine,
   wantsTrip,
 } from '../rules';
+import { useReducedMotion } from '../feel';
 import { fonts, hit, radii, spacing, useTheme } from '../theme';
 import type { Category } from '../data/types';
 import { usePlan } from '../store';
@@ -239,6 +240,7 @@ export function Editor({
     if (target) plan.apply((p) => deleteTarget(p, target));
     onClose();
   };
+  const still = useReducedMotion();
   const heading =
     f.kind === 'rem'
       ? editing
@@ -253,7 +255,7 @@ export function Editor({
           : 'New task';
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType={still ? 'fade' : 'slide'} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'flex-end' }}
