@@ -82,7 +82,7 @@ The app works locally (on the phone, with sample data) until Supabase is connect
 - [x] **30 Calendar sync.** Read Apple and Google calendars as fixed commitments.
 - [x] **31 Travel time.** Leave alerts use the real journey time instead of a fixed buffer.
 - [x] **32 Place reminders.** "When I leave the office" reminders (asks for location permission, off by default).
-- [ ] **33 Polish pass.** Haptics, motion, accessibility (VoiceOver, TalkBack, large text) and offline behaviour.
+- [x] **33 Polish pass.** Haptics, motion, accessibility (VoiceOver, TalkBack, large text) and offline behaviour.
 
 # v4 — a real product
 
