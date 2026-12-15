@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
+import { haptics } from '../feel';
 import { fonts, hit, radii, useTheme } from '../theme';
 import { Text } from './Text';
 
@@ -38,12 +39,20 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={
+        onPress &&
+        (() => {
+          if (kind === 'primary') haptics.press();
+          onPress();
+        })
+      }
       hitSlop={size === 'sm' ? 5 : 0}
       style={({ pressed }) => [
         styles.base,
         {
-          height: size === 'sm' ? 34 : height,
+          // A floor, not a fixed height, so large text grows the button instead of clipping.
+          minHeight: size === 'sm' ? 34 : height,
+          paddingVertical: 6,
           paddingHorizontal: size === 'lg' ? 26 : size === 'sm' ? 13 : 18,
           backgroundColor: look.bg,
           borderColor: look.border,
@@ -55,6 +64,7 @@ export function Button({
       ]}
     >
       <Text
+        maxFontSizeMultiplier={1.6}
         style={{
           color: look.fg,
           fontFamily: fonts.uiSemi,

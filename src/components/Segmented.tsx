@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { haptics } from '../feel';
 import { fonts, radii, useTheme } from '../theme';
 import { Text } from './Text';
 
@@ -34,7 +35,10 @@ export function Segmented<T extends string>({ options, value, onChange, full }: 
             key={o.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (!on) haptics.tick();
+              onChange(o.value);
+            }}
             style={{
               flex: full ? 1 : undefined,
               minHeight: 38,
@@ -46,6 +50,7 @@ export function Segmented<T extends string>({ options, value, onChange, full }: 
             }}
           >
             <Text
+              maxFontSizeMultiplier={1.6}
               style={{
                 fontFamily: fonts.uiSemi,
                 fontSize: 13.5,

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 
+import { haptics, reduceMotion } from '../feel';
 import { hit, useTheme } from '../theme';
 
 type Props = { checked: boolean; onChange?: (checked: boolean) => void; label?: string };
@@ -19,7 +20,7 @@ export function Checkbox({ checked, onChange, label }: Props) {
       first.current = false;
       return;
     }
-    if (!checked) return;
+    if (!checked || reduceMotion()) return;
     scale.setValue(0.7);
     Animated.spring(scale, {
       toValue: 1,
@@ -34,7 +35,11 @@ export function Checkbox({ checked, onChange, label }: Props) {
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
-      onPress={() => onChange?.(!checked)}
+      onPress={() => {
+        if (!checked) haptics.done();
+        else haptics.tick();
+        onChange?.(!checked);
+      }}
       style={{ width: hit, height: hit, alignItems: 'center', justifyContent: 'center' }}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
