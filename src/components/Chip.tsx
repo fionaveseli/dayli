@@ -1,5 +1,6 @@
 import { Pressable } from 'react-native';
 
+import { haptics } from '../feel';
 import { fonts, radii, toneColors, useTheme, type Tone } from '../theme';
 import { Text } from './Text';
 
@@ -22,7 +23,13 @@ export function Chip({ label, on, onPress, tone, count }: Props) {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      onPress={onPress}
+      onPress={
+        onPress &&
+        (() => {
+          haptics.tick();
+          onPress();
+        })
+      }
       hitSlop={4}
       style={{
         minHeight: 36,
@@ -36,7 +43,12 @@ export function Chip({ label, on, onPress, tone, count }: Props) {
         borderColor: border,
       }}
     >
-      <Text style={{ color: fg, fontFamily: fonts.uiSemi, fontSize: 13.5 }}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={1.6}
+        style={{ color: fg, fontFamily: fonts.uiSemi, fontSize: 13.5 }}
+      >
+        {label}
+      </Text>
       {count !== undefined && (
         <Text style={{ color: fg, opacity: 0.6, fontSize: 12 }}>{count}</Text>
       )}

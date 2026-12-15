@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Task } from '../data/types';
 import { Card, Chip, Text } from '../components';
 import { useEditor } from '../editor';
+import { easeNextLayout } from '../feel';
 import { QuickAdd } from '../quickadd';
 import { CATS, DAYF, dayIndexOf, dayInfo, fmtD } from '../rules';
 import { usePlan } from '../store';
@@ -45,7 +46,10 @@ export function TasksScreen({ now }: { now?: Date }) {
     <TaskRow
       key={t.id}
       task={t}
-      onToggle={() => plan.toggleTask(t.id)}
+      onToggle={() => {
+        easeNextLayout();
+        plan.toggleTask(t.id);
+      }}
       onOpen={() => openEditor({ kind: 'flex', id: t.id })}
     />
   );
@@ -69,7 +73,10 @@ export function TasksScreen({ now }: { now?: Date }) {
               reminder={{ ...r, done }}
               next={false}
               missed={false}
-              onToggle={() => plan.toggleReminder(r.id, today)}
+              onToggle={() => {
+                easeNextLayout();
+                plan.toggleReminder(r.id, today);
+              }}
               onOpen={() => openEditor({ kind: 'rem', id: r.id })}
             />
           );
@@ -83,7 +90,9 @@ export function TasksScreen({ now }: { now?: Date }) {
         {days.map((d) => (
           <View key={d} style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text variant="h3">{DAYF[d]}</Text>
+              <Text variant="h3" accessibilityRole="header">
+                {DAYF[d]}
+              </Text>
               <Text variant="small" tone="muted">
                 {dayInfo(plan, d).load.label}
               </Text>
@@ -100,13 +109,17 @@ export function TasksScreen({ now }: { now?: Date }) {
       <View style={{ gap: 20 }}>
         {td.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Text variant="h3">Today</Text>
+            <Text variant="h3" accessibilityRole="header">
+              Today
+            </Text>
             {td.map(taskRow)}
           </View>
         )}
         {er.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Text variant="h3">Earlier</Text>
+            <Text variant="h3" accessibilityRole="header">
+              Earlier
+            </Text>
             {er.map(taskRow)}
           </View>
         )}
@@ -159,7 +172,9 @@ export function TasksScreen({ now }: { now?: Date }) {
         )}
         {content}
         <Card style={{ gap: 8 }}>
-          <Text variant="h3">Open by category</Text>
+          <Text variant="h3" accessibilityRole="header">
+            Open by category
+          </Text>
           {FILTER_CATS.map((c) => (
             <Text key={c} variant="small" tone="muted">
               {CATS[c].label} · {totals[c].n} · {totals[c].n ? fmtD(totals[c].mins) : '0 min'}

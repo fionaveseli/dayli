@@ -48,6 +48,7 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
           }}
         >
           <Text
+            maxFontSizeMultiplier={1.3}
             style={{
               position: 'absolute',
               top: -8,
@@ -78,7 +79,7 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
             padding: 6,
           }}
         >
-          <Text variant="small" tone="muted">
+          <Text maxFontSizeMultiplier={1.3} variant="small" tone="muted">
             Wind down
           </Text>
         </View>
@@ -110,7 +111,7 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
                 opacity: past ? 0.45 : 1,
               }}
             >
-              <Text variant="small" tone="muted">
+              <Text maxFontSizeMultiplier={1.3} variant="small" tone="muted">
                 {past ? 'Earlier' : 'Open'} · {fmtD(g.e - g.s)}
               </Text>
             </Pressable>
@@ -143,10 +144,15 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
               }}
             >
               <View style={{ flex: 1 }}>
-                <Text variant="h3" numberOfLines={1}>
+                <Text maxFontSizeMultiplier={1.3} variant="h3" numberOfLines={1}>
                   {f.title}
                 </Text>
-                <Text variant="small" numberOfLines={1} style={{ color: t.ink }}>
+                <Text
+                  maxFontSizeMultiplier={1.3}
+                  variant="small"
+                  numberOfLines={1}
+                  style={{ color: t.ink }}
+                >
                   {fmtT(f.start)}–{fmtT(f.end)}
                   {f.cutBy ? ' · leaving early' : f.where && !short ? ` · ${f.where}` : ''}
                 </Text>
@@ -186,6 +192,7 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
               />
               <View style={{ flex: 1 }}>
                 <Text
+                  maxFontSizeMultiplier={1.3}
                   variant="h3"
                   numberOfLines={1}
                   style={task.done ? { textDecorationLine: 'line-through' } : undefined}
@@ -193,7 +200,12 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
                   {task.title}
                 </Text>
                 {h >= SHORT && (
-                  <Text variant="small" numberOfLines={1} style={{ color: t.ink }}>
+                  <Text
+                    maxFontSizeMultiplier={1.3}
+                    variant="small"
+                    numberOfLines={1}
+                    style={{ color: t.ink }}
+                  >
                     {fmtT(task.time!)}–{fmtT(task.time! + task.dur)} · flexible, placed
                   </Text>
                 )}
@@ -231,6 +243,7 @@ export function Timeline({ plan, day, now, hourPx = 44, onToggleTask, onGap }: P
               color={r.done ? c.muted : r.leave ? c.paper : c.ink}
             />
             <Text
+              maxFontSizeMultiplier={1.3}
               numberOfLines={1}
               style={{
                 fontSize: 11,

@@ -32,6 +32,7 @@ export function WeekGrid({
       <View style={{ width: GUTTER }}>
         {hours.map((h) => (
           <Text
+            maxFontSizeMultiplier={1.3}
             key={h}
             style={{ position: 'absolute', top: y(h * 60) - 7, fontSize: 10, color: c.faint }}
           >

@@ -15,6 +15,7 @@ import {
   remOn,
   toLine,
 } from '../rules';
+import { easeNextLayout } from '../feel';
 import { spacing, useTheme } from '../theme';
 import { useEditor } from '../editor';
 import { MorningPlan, NudgeCard, RolloverAsk, StuckCard } from '../autopilot';
@@ -53,7 +54,9 @@ function SectionHead({
             color={c.ink}
           />
         )}
-        <Text variant="h3">{title}</Text>
+        <Text variant="h3" accessibilityRole="header">
+          {title}
+        </Text>
       </View>
       {note ? (
         <Text variant="small" tone="muted">
@@ -70,6 +73,15 @@ export function TodayChecklist({ now }: { now?: Date }) {
   const [clock] = useState(() => now ?? new Date());
   const [mode, setMode] = useState<Mode>('visual');
   const day = dayIndexOf(clock);
+  // A ticked task eases into Done today instead of jumping there.
+  const toggleTask = (id: string) => {
+    easeNextLayout();
+    plan.toggleTask(id);
+  };
+  const toggleReminder = (id: string, d: typeof day) => {
+    easeNextLayout();
+    plan.toggleReminder(id, d);
+  };
   const minutes = clock.getHours() * 60 + clock.getMinutes();
 
   const info = dayInfo(plan, day);
@@ -121,7 +133,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                 reminder={r}
                 next={next?.id === r.id}
                 missed={!r.done && r.at < minutes}
-                onToggle={() => plan.toggleReminder(r.id, day)}
+                onToggle={() => toggleReminder(r.id, day)}
                 onOpen={() => openEditor({ kind: 'rem', id: r.id })}
               />
             ))}
@@ -131,7 +143,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                 reminder={r}
                 next={false}
                 missed={false}
-                onToggle={() => plan.toggleReminder(r.id, day)}
+                onToggle={() => toggleReminder(r.id, day)}
                 onOpen={() => openEditor({ kind: 'rem', id: r.id })}
               />
             ))}
@@ -165,7 +177,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                   <TaskRow
                     key={t.id}
                     task={t}
-                    onToggle={() => plan.toggleTask(t.id)}
+                    onToggle={() => toggleTask(t.id)}
                     onOpen={() => openEditor({ kind: 'flex', id: t.id })}
                   />
                 ))}
@@ -174,12 +186,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
             </View>
             <View>
               <SectionHead title="Your day" />
-              <Timeline
-                plan={plan}
-                day={day}
-                now={minutes}
-                onToggleTask={(id) => plan.toggleTask(id)}
-              />
+              <Timeline plan={plan} day={day} now={minutes} onToggleTask={(id) => toggleTask(id)} />
             </View>
           </>
         ) : (
@@ -205,7 +212,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                   <TaskRow
                     key={t.id}
                     task={t}
-                    onToggle={() => plan.toggleTask(t.id)}
+                    onToggle={() => toggleTask(t.id)}
                     onOpen={() => openEditor({ kind: 'flex', id: t.id })}
                   />
                 ))}
@@ -226,7 +233,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                     <TaskRow
                       key={t.id}
                       task={t}
-                      onToggle={() => plan.toggleTask(t.id)}
+                      onToggle={() => toggleTask(t.id)}
                       onOpen={() => openEditor({ kind: 'flex', id: t.id })}
                     />
                   ))}
