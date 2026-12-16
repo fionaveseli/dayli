@@ -12,3 +12,4 @@ export * from './widget';
 export * from './leave';
 export * from './travel';
 export * from './places';
+export * from './plus';
