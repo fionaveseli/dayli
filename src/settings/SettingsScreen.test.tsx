@@ -57,3 +57,12 @@ describe('SettingsScreen', () => {
     expect(latest().workStart).toBe(start + 5);
   });
 });
+
+describe('SettingsScreen subscription', () => {
+  it('shows the free plan and Dayli Plus', async () => {
+    const s = await renderScreen();
+    await waitFor(() => expect(s.getByText('Subscription')).toBeTruthy());
+    expect(s.getByText('Dayli Plus')).toBeTruthy();
+    expect(s.getByText('Try Plus free for 14 days')).toBeTruthy();
+  });
+});
