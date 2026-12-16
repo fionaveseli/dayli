@@ -110,6 +110,13 @@ export default function MoreScreen() {
         </Card>
         <Card>
           <View style={{ gap: 10 }}>
+            <Text variant="h3">Dayli Plus</Text>
+            <Text tone="muted">Voice, import, more chapters and calendar sync.</Text>
+            <Button label="See Plus" kind="secondary" onPress={() => router.push('/plus')} />
+          </View>
+        </Card>
+        <Card>
+          <View style={{ gap: 10 }}>
             <Text variant="h3">Settings</Text>
             <Text tone="muted">Hours, rest, autopilot, reminders and theme.</Text>
             <Button

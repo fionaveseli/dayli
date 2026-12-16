@@ -5,8 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip, Segmented, Text, TimeField, Toggle } from '../components';
 import type { Settings } from '../data/types';
-import { DAYF, fmtD, fmtT } from '../rules';
+import { DAYF, fmtD, fmtT, subscriptionLine } from '../rules';
 import { placeAccess } from '../places/device';
+import { PlanCards, usePlus } from '../plus';
 import { usePlan } from '../store';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -75,6 +76,7 @@ export function SettingsScreen() {
   const { settings: st, setSettings } = usePlan();
   const set = (p: Partial<Settings>) => setSettings(p);
   const [placeNote, setPlaceNote] = useState('');
+  const { entitlement, today, plus } = usePlus();
   // Turning place reminders on asks for location all the time; without it they stay off.
   const setPlaces = async (on: boolean) => {
     setPlaceNote('');
@@ -260,6 +262,17 @@ export function SettingsScreen() {
             onChange={(nMilestone) => set({ nMilestone })}
           />
         </Group>
+
+        <View style={{ gap: 8 }}>
+          <Text variant="label" tone="ink2" style={{ marginHorizontal: 4 }}>
+            Subscription
+          </Text>
+          <PlanCards
+            plus={plus}
+            status={subscriptionLine(entitlement, today)}
+            onPlus={() => router.push('/plus')}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
