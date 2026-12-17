@@ -13,3 +13,4 @@ export * from './leave';
 export * from './travel';
 export * from './places';
 export * from './plus';
+export * from './share';
