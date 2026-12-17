@@ -1,8 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import { usePlan } from '../store';
+import { shareIdOf } from '../rules';
+import { useShares } from '../share/ShareProvider';
 import { minutesOf } from './plan';
 import {
   ACTION_APPROVE,
@@ -26,10 +28,14 @@ export function Notifier() {
     markReminderDone,
     approvePlan,
   } = store;
-  const actions = useRef({ snoozeReminder, markReminderDone, approvePlan });
+  const shares = useShares();
+  const tickShared = shares.tick;
+  // Shared with me: alerts on my phone too, except on days the owner said they'd do it.
+  const shared = useMemo(() => shares.sharedReminders(true), [shares]);
+  const actions = useRef({ snoozeReminder, markReminderDone, approvePlan, tickShared });
   useEffect(() => {
-    actions.current = { snoozeReminder, markReminderDone, approvePlan };
-  }, [snoozeReminder, markReminderDone, approvePlan]);
+    actions.current = { snoozeReminder, markReminderDone, approvePlan, tickShared };
+  }, [snoozeReminder, markReminderDone, approvePlan, tickShared]);
 
   useEffect(() => {
     setupNotifications().catch(() => {});
@@ -50,6 +56,11 @@ export function Notifier() {
         return;
       }
       if (!data?.reminderId || data.day === undefined) return;
+      const shareId = shareIdOf(data.reminderId);
+      if (shareId) {
+        if (res.actionIdentifier === ACTION_DONE) void actions.current.tickShared(shareId, true);
+        return;
+      }
       if (res.actionIdentifier === ACTION_DONE) {
         actions.current.markReminderDone(data.reminderId, data.day);
       } else if (res.actionIdentifier === ACTION_SNOOZE) {
@@ -62,11 +73,17 @@ export function Notifier() {
   useEffect(() => {
     if (!ready) return;
     const run = () =>
-      syncNotifications({ fixed, tasks, reminders, settings, autopilot }).catch(() => {});
+      syncNotifications({
+        fixed,
+        tasks,
+        reminders: [...reminders, ...shared],
+        settings,
+        autopilot,
+      }).catch(() => {});
     run();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && run());
     return () => sub.remove();
-  }, [ready, fixed, tasks, reminders, settings, autopilot]);
+  }, [ready, fixed, tasks, reminders, shared, settings, autopilot]);
 
   return null;
 }

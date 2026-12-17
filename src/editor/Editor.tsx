@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -23,14 +24,18 @@ import {
   leadOf,
   tripLine,
   wantsTrip,
+  whoLine,
+  withLine,
 } from '../rules';
 import { useReducedMotion } from '../feel';
 import { fonts, hit, radii, spacing, useTheme } from '../theme';
 import type { Category } from '../data/types';
 import { usePlan } from '../store';
+import { useShares } from '../share/ShareProvider';
 import { placeAccess } from '../places/device';
 import { locationAccess, refreshTravel } from '../travel';
 import { here } from '../travel/device';
+import { keyOf } from '../sync/dates';
 import {
   blankForm,
   canSave,
@@ -58,6 +63,7 @@ const PLACE_WHEN = [
   { value: 'leave' as const, label: 'When I leave' },
 ];
 const LEADS = [0, 10, 15, 30, 60];
+const todayKey = () => keyOf(new Date());
 const WHEN: { day: number | null; label: string }[] = [
   { day: 0, label: 'Today' },
   { day: 1, label: 'Tomorrow' },
@@ -206,6 +212,13 @@ export function Editor({
   const synced =
     target?.kind === 'fixed' ? plan.fixed.find((x) => x.id === target.id && x.from) : undefined;
   const saved = target?.kind === 'rem' ? plan.reminders.find((x) => x.id === target.id) : undefined;
+  const shares = useShares();
+  const share = saved ? shares.mine.find((s) => s.reminderId === saved.id) : undefined;
+  const openShare = () => {
+    if (!saved) return;
+    onClose();
+    router.push(`/share/${saved.id}`);
+  };
   // The journey already worked out still counts if the places and mode are unchanged.
   const tripForm = { ...f, trip: saved?.trip };
   const travels = f.kind === 'rem' && wantsTrip(tripForm);
@@ -352,6 +365,42 @@ export function Editor({
                     >
                       <DayPicker days={f.days} onChange={(days) => set({ days })} />
                     </Field>
+                    {saved && shares.on && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          share ? `${withLine(share, 'owner')}. Open sharing` : 'Share with someone'
+                        }
+                        onPress={openShare}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 12,
+                          minHeight: hit,
+                          paddingVertical: 8,
+                          paddingHorizontal: 14,
+                          borderRadius: radii.md,
+                          borderWidth: 1,
+                          borderColor: c.line2,
+                          backgroundColor: c.card,
+                        }}
+                      >
+                        <Ionicons name="people-outline" size={18} color={c.ink2} />
+                        <View style={{ flex: 1 }}>
+                          <Text variant="h3">
+                            {share ? withLine(share, 'owner') : 'Share with someone'}
+                          </Text>
+                          <Text variant="small" tone="muted">
+                            {share?.memberId
+                              ? whoLine(share, todayKey(), 'owner')
+                              : share
+                                ? 'Waiting for them to enter the code'
+                                : 'Both see it and can say who’s doing it today'}
+                          </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={c.faint} />
+                      </Pressable>
+                    )}
                     <Field label="When">
                       <Segmented
                         full

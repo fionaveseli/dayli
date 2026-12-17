@@ -52,6 +52,17 @@ export default function MoreScreen() {
         </Card>
         <Card>
           <View style={{ gap: 10 }}>
+            <Text variant="h3">Shared reminders</Text>
+            <Text tone="muted">Share the school pickup and see who&apos;s doing it today.</Text>
+            <Button
+              label="Open shared reminders"
+              kind="secondary"
+              onPress={() => router.push('/shared')}
+            />
+          </View>
+        </Card>
+        <Card>
+          <View style={{ gap: 10 }}>
             <Text variant="h3">Goals and milestones</Text>
             <Text tone="muted">Steps toward the bigger things.</Text>
             <Button label="Open goals" kind="secondary" onPress={() => router.push('/goals')} />

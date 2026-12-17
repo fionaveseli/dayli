@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +14,10 @@ import {
   greetingFor,
   placeRemOn,
   remOn,
+  shareIdOf,
   toLine,
+  whoLine,
+  withLine,
 } from '../rules';
 import { easeNextLayout } from '../feel';
 import { spacing, useTheme } from '../theme';
@@ -22,6 +26,8 @@ import { MorningPlan, NudgeCard, RolloverAsk, StuckCard } from '../autopilot';
 import { QuickAdd } from '../quickadd';
 import { ResetCard } from '../reset';
 import { usePlan } from '../store';
+import { useShares } from '../share/ShareProvider';
+import { keyOf } from '../sync/dates';
 import { FixedRow, ReminderRow, TaskRow } from './rows';
 import { Timeline } from './Timeline';
 
@@ -84,13 +90,23 @@ export function TodayChecklist({ now }: { now?: Date }) {
   };
   const minutes = clock.getHours() * 60 + clock.getMinutes();
 
+  const shares = useShares();
+  const date = keyOf(clock);
   const info = dayInfo(plan, day);
   const reminders = remOn(plan, day);
   const places = placeRemOn(plan, day);
+  // Reminders someone shares with me sit with my own, ticked for both.
+  const withMe = remOn({ ...plan, reminders: shares.sharedReminders() }, day);
+  const sharedLine = (id: string) => {
+    const mine = shares.mine.find((s) => s.reminderId === id);
+    if (mine?.memberId) return `${withLine(mine, 'owner')} · ${whoLine(mine, date, 'owner')}`;
+    const theirs = shares.withMe.find((s) => s.id === shareIdOf(id));
+    return theirs && `${withLine(theirs, 'member')} · ${whoLine(theirs, date, 'member')}`;
+  };
   const open = info.flex.filter((t) => !t.done);
   const done = info.flex.filter((t) => t.done);
   const anytime = info.flex.filter((t) => t.time == null).sort((x, y) => +x.done - +y.done);
-  const remLeft = [...reminders, ...places].filter((r) => !r.done).length;
+  const remLeft = [...reminders, ...places, ...withMe].filter((r) => !r.done).length;
   const next = reminders.find((r) => !r.done && r.at >= minutes);
   const leave = reminders.find((r) => r.leave && !r.done);
 
@@ -121,7 +137,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
             note={
               remLeft
                 ? `${remLeft} left today`
-                : reminders.length + places.length
+                : reminders.length + places.length + withMe.length
                   ? 'All done'
                   : undefined
             }
@@ -135,6 +151,21 @@ export function TodayChecklist({ now }: { now?: Date }) {
                 missed={!r.done && r.at < minutes}
                 onToggle={() => toggleReminder(r.id, day)}
                 onOpen={() => openEditor({ kind: 'rem', id: r.id })}
+                shared={sharedLine(r.id)}
+              />
+            ))}
+            {withMe.map((r) => (
+              <ReminderRow
+                key={r.id}
+                reminder={r}
+                next={false}
+                missed={!r.done && r.at < minutes}
+                onToggle={() => {
+                  easeNextLayout();
+                  void shares.tick(shareIdOf(r.id) ?? '', !r.done, date);
+                }}
+                onOpen={() => router.push('/shared')}
+                shared={sharedLine(r.id)}
               />
             ))}
             {places.map((r) => (
@@ -147,7 +178,7 @@ export function TodayChecklist({ now }: { now?: Date }) {
                 onOpen={() => openEditor({ kind: 'rem', id: r.id })}
               />
             ))}
-            {reminders.length + places.length === 0 && (
+            {reminders.length + places.length + withMe.length === 0 && (
               <Text tone="muted">Nothing to remember today.</Text>
             )}
           </View>

@@ -145,12 +145,15 @@ export function ReminderRow({
   missed,
   onToggle,
   onOpen,
+  shared,
 }: {
   reminder: ReminderWithAt;
   next: boolean;
   missed: boolean;
   onToggle: () => void;
   onOpen?: () => void;
+  /** Who else is on it, for a shared reminder: "From Ana · Sam is doing it today". */
+  shared?: string;
 }) {
   const { colors: c } = useTheme();
   const r = reminder;
@@ -162,7 +165,8 @@ export function ReminderRow({
       : r.lead
         ? `Heads-up ${fmtD(r.lead)} before ${fmtT(r.time)}`
         : null;
-  const meta = [sub, r.note || null].filter(Boolean).join(' · ') || 'Reminder at the time';
+  const meta =
+    [shared || null, sub, r.note || null].filter(Boolean).join(' · ') || 'Reminder at the time';
   const when = r.place ? 'at a place' : `at ${fmtT(r.at)}`;
   const status = r.done ? ', done' : next ? ', next' : missed ? ', missed' : '';
   return (

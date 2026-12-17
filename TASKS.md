@@ -90,7 +90,7 @@ The app works locally (on the phone, with sample data) until Supabase is connect
 - [ ] **35 [needs you] Dayli Plus.** Paywall and in-app purchases with RevenueCat, the free plan kept useful.
       Done: what Free and Plus include and whether a feature is open (`src/rules/plus.ts`), the paywall (More → Dayli Plus), Settings → Subscription, and one file for purchases (`src/plus/purchases.ts`, not connected yet, so nothing is locked).
       Needs you: task 34 (confirm the features and price, create the RevenueCat account) and approve `react-native-purchases`, as described in the Task 35 pull request. Then remove **[needs you]** here and the next session connects purchases and turns on the limits.
-- [ ] **36 Shared reminders.** Share a reminder with someone else, e.g. both parents seeing who does today's pickup.
+- [x] **36 Shared reminders.** Share a reminder with someone else, e.g. both parents seeing who does today's pickup.
 - [ ] **37 Crash reporting and simple analytics,** privacy-friendly, no personal data in events.
 - [ ] **38 [needs you] Store listing.** Screenshots, description, privacy policy and support email.
 - [ ] **39 Website waitlist.** Connect the email form in `/site` to a real waitlist (a Supabase table written through an Edge Function), and add real app screenshots to the site.
