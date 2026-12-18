@@ -152,6 +152,10 @@ export type Settings = {
   timeZone?: string;
   /** Place reminders ("when I leave the office"). Off until the user turns them on. */
   placeOn?: boolean;
+  /** Anonymous usage counts (Settings → Privacy). On unless turned off. */
+  shareUsage?: boolean;
+  /** Anonymous crash reports (Settings → Privacy). On unless turned off. */
+  shareCrashes?: boolean;
 };
 
 /** What the daily autopilot has already done. Dates are local `YYYY-MM-DD`. */

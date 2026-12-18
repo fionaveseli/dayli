@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import { usePlan } from '../store';
+import { track } from '../telemetry';
 import { shareIdOf } from '../rules';
 import { useShares } from '../share/ShareProvider';
 import { minutesOf } from './plan';
@@ -52,7 +53,10 @@ export function Notifier() {
         return;
       }
       if (data?.planDate) {
-        if (res.actionIdentifier === ACTION_APPROVE) actions.current.approvePlan(new Date());
+        if (res.actionIdentifier === ACTION_APPROVE) {
+          actions.current.approvePlan(new Date());
+          track('plan_approved', { via: 'notification' });
+        }
         return;
       }
       if (!data?.reminderId || data.day === undefined) return;

@@ -5,6 +5,7 @@ import { Button, Card, Text } from '../components';
 import { DAYF, dateKey, fmtD, fmtT, planLine, planSummary } from '../rules';
 import { fonts, radii, useTheme } from '../theme';
 import { usePlan } from '../store';
+import { track } from '../telemetry';
 import type { DayIndex } from '../data/types';
 
 /** Today's plan, made at the plan time, to approve with one tap. */
@@ -77,7 +78,13 @@ export function MorningPlan({ day, now }: { day: DayIndex; now: Date }) {
         </Text>
       )}
 
-      <Button label="Looks good" onPress={() => plan.approvePlan(now)} />
+      <Button
+        label="Looks good"
+        onPress={() => {
+          plan.approvePlan(now);
+          track('plan_approved', { via: 'card' });
+        }}
+      />
     </Card>
   );
 }

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Text } from '../src/components';
 import { useOnboarded } from '../src/onboarding';
+import { track } from '../src/telemetry';
 import { radii, toneColors, useTheme, type Tone } from '../src/theme';
 
 const NOTES: { t: string; s: string; tone: Tone; r: number }[] = [
@@ -60,6 +61,7 @@ export default function WelcomeScreen() {
               label="Skip to the demo week"
               kind="ghost"
               onPress={() => {
+                track('onboarding_done', { via: 'skipped' });
                 setDone(true);
                 router.replace('/');
               }}

@@ -27,8 +27,11 @@ import { CalendarSyncProvider } from '../src/calsync';
 import { TravelSync } from '../src/travel';
 import { PlaceSync } from '../src/places';
 import { ShareProvider } from '../src/share';
+import { TelemetrySync } from '../src/telemetry';
 // Registers the background task for place reminders as the app starts.
 import '../src/places/task';
+
+export { ErrorBoundary } from '../src/telemetry/ErrorScreen';
 
 function Shell() {
   const { dark, colors } = useTheme();
@@ -72,6 +75,7 @@ export default function RootLayout() {
               <SyncProvider>
                 <ShareProvider>
                   <EditorProvider>
+                    <TelemetrySync />
                     <Notifier />
                     <WidgetSync />
                     <LeaveSync />

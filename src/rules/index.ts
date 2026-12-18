@@ -14,3 +14,4 @@ export * from './travel';
 export * from './places';
 export * from './plus';
 export * from './share';
+export * from './telemetry';
