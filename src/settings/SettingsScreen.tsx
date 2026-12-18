@@ -263,6 +263,21 @@ export function SettingsScreen() {
           />
         </Group>
 
+        <Group title="Privacy">
+          <Switch
+            title="Share anonymous usage"
+            sub="Counts like “a plan was approved”. Never what you write, who you are or where you go."
+            value={st.shareUsage ?? true}
+            onChange={(shareUsage) => set({ shareUsage })}
+          />
+          <Switch
+            title="Send crash reports"
+            sub="What broke in the app, with anything personal taken out"
+            value={st.shareCrashes ?? true}
+            onChange={(shareCrashes) => set({ shareCrashes })}
+          />
+        </Group>
+
         <View style={{ gap: 8 }}>
           <Text variant="label" tone="ink2" style={{ marginHorizontal: 4 }}>
             Subscription

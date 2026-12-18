@@ -66,3 +66,14 @@ describe('SettingsScreen subscription', () => {
     expect(s.getByText('Try Plus free for 14 days')).toBeTruthy();
   });
 });
+
+describe('SettingsScreen privacy', () => {
+  it('turns anonymous usage and crash reports off', async () => {
+    const s = await renderScreen();
+    await waitFor(() => s.getByText('Privacy'));
+    await fireEvent.press(s.getByLabelText('Share anonymous usage'));
+    expect(latest().shareUsage).toBe(false);
+    await fireEvent.press(s.getByLabelText('Send crash reports'));
+    expect(latest().shareCrashes).toBe(false);
+  });
+});
