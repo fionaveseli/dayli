@@ -5,6 +5,7 @@ import { TextInput, View } from 'react-native';
 import { Button, Text } from '../components';
 import type { DayIndex } from '../data/types';
 import { usePlan } from '../store';
+import { track } from '../telemetry';
 import { fonts, hit, radii, useTheme } from '../theme';
 import { asLine, clock, MicButton, useVoiceNote } from '../voice';
 import { quickAdd } from './quickAddText';
@@ -42,6 +43,8 @@ export function QuickAdd({
     const r = quickAdd(plan, value, { day, remOnly });
     if (!r) return;
     plan.apply(() => r.plan);
+    const kind = r.plan.reminders.length > plan.reminders.length ? 'rem' : 'flex';
+    track('item_added', { kind, via: 'quickadd' });
     setValue('');
     setMessage(r.message);
   };

@@ -33,6 +33,7 @@ import {
 } from '../src/import';
 import { CATS, DAYF, daysLabel, fmtD, fmtT } from '../src/rules';
 import { usePlan } from '../src/store';
+import { track } from '../src/telemetry';
 import { mondayKey } from '../src/sync/dates';
 import { fonts, radii, toneColors, useTheme } from '../src/theme';
 import { VoiceRecorder } from '../src/voice';
@@ -106,10 +107,12 @@ export default function OnboardingScreen() {
         (d) => addImported(d, routine.fixed as ImportedFixed[], mondayKey(new Date())).plan,
       );
     } else store.apply((p) => applyRoutine(p, routine, today));
+    track('onboarding_done', { via: mode === 'csv' ? 'csv' : 'routine' });
     setDone(true);
     router.replace('/');
   };
   const skip = () => {
+    track('onboarding_done', { via: 'skipped' });
     setDone(true);
     router.replace('/');
   };

@@ -15,6 +15,7 @@ import { dateKey, rolloverFor } from '../rules/autopilot';
 import { rhythmFor } from '../rules/rhythm';
 import { applyReset, type SlipChoice } from '../rules/reset';
 import { snoozeReminder as snoozeR } from '../notifications/plan';
+import { track } from '../telemetry/telemetry';
 import { addKey, mondayKey } from '../sync/dates';
 import { useSyncedFixed } from '../calsync/CalendarSync';
 import { withCalendar, withoutCalendar } from '../calsync/events';
@@ -204,8 +205,15 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       })),
     [],
   );
+  const tasksRef = useRef(plan.tasks);
+  useEffect(() => {
+    tasksRef.current = plan.tasks;
+  }, [plan.tasks]);
   const toggleTask = useCallback(
-    (id: string) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t))),
+    (id: string) => {
+      if (tasksRef.current.some((t) => t.id === id && !t.done)) track('task_done');
+      setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    },
     [setTasks],
   );
   const toggleReminder = useCallback(

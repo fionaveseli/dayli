@@ -31,6 +31,7 @@ import { useReducedMotion } from '../feel';
 import { fonts, hit, radii, spacing, useTheme } from '../theme';
 import type { Category } from '../data/types';
 import { usePlan } from '../store';
+import { track } from '../telemetry';
 import { useShares } from '../share/ShareProvider';
 import { placeAccess } from '../places/device';
 import { locationAccess, refreshTravel } from '../travel';
@@ -237,6 +238,7 @@ export function Editor({
 
   const save = () => {
     plan.apply((p) => saveForm(p, target, f));
+    if (!editing) track('item_added', { kind: f.kind, via: 'editor' });
     // The first place reminder turns them on, once the phone allows location all the time.
     if (atPlace && placeOff)
       placeAccess(true)
