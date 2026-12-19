@@ -2,16 +2,42 @@
   let body = document.body;
   let reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Waitlist form: message only for now (connected in task 39).
+  // Waitlist form: sends the email to the Supabase Edge Function named in data-endpoint.
   let form = document.getElementById('signup');
   let msg = document.getElementById('signup-msg');
+  let busy = false;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (busy) return;
     let input = document.getElementById('email');
-    msg.textContent =
-      input.checkValidity() && input.value
-        ? 'Thank you! Sign-ups are coming soon. Check back shortly.'
-        : 'Please enter a valid email address.';
+    let email = input.value.trim();
+    if (!email || !input.checkValidity()) {
+      msg.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    let endpoint = form.getAttribute('data-endpoint');
+    if (!endpoint) {
+      msg.textContent = 'Thank you! Sign-ups are coming soon. Check back shortly.';
+      return;
+    }
+    busy = true;
+    msg.textContent = 'Adding you…';
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, website: form.elements.website.value }),
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error(String(res.status));
+        msg.textContent = "You're on the list. We'll write once, on launch day.";
+        form.reset();
+      })
+      .catch(function () {
+        msg.textContent = 'That did not go through. Please try again in a moment.';
+      })
+      .then(function () {
+        busy = false;
+      });
   });
 
   if (reduce || !('IntersectionObserver' in window)) return;

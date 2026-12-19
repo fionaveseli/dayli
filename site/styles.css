@@ -1116,6 +1116,44 @@ svg {
   color: var(--rose-light);
 }
 
+/* app screenshots */
+.shots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 8px 4px 24px;
+}
+.shot {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 32px;
+  border: 8px solid var(--night);
+  background: var(--paper);
+  box-shadow: 0 24px 50px -24px rgba(30, 22, 22, 0.35);
+}
+.shot p {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink2);
+  text-align: center;
+}
+.signup .hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
 /* faq */
 .faq {
   max-width: 800px;
