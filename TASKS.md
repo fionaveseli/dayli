@@ -93,5 +93,5 @@ The app works locally (on the phone, with sample data) until Supabase is connect
 - [x] **36 Shared reminders.** Share a reminder with someone else, e.g. both parents seeing who does today's pickup.
 - [x] **37 Crash reporting and simple analytics,** privacy-friendly, no personal data in events.
 - [ ] **38 [needs you] Store listing.** Screenshots, description, privacy policy and support email.
-- [ ] **39 Website waitlist.** Connect the email form in `/site` to a real waitlist (a Supabase table written through an Edge Function), and add real app screenshots to the site.
+- [x] **39 Website waitlist.** Connect the email form in `/site` to a real waitlist (a Supabase table written through an Edge Function), and add real app screenshots to the site.
 - [ ] **40 Beta, then launch.** TestFlight and Play testing build for friends, fix what they find, then public release.
