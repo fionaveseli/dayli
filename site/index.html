@@ -388,6 +388,57 @@
         </div>
       </section>
 
+      <section class="section tint" id="inside">
+        <div class="wrap stack wide">
+          <div class="stack head" data-reveal>
+            <p class="eyebrow">Inside the app</p>
+            <h2 class="h-lg">The real thing,<br /><span class="it">on a real Wednesday.</span></h2>
+          </div>
+          <ul class="shots" aria-label="Screens from the Dayli app">
+            <li class="shot" data-reveal>
+              <img
+                src="shots/today.webp"
+                width="540"
+                height="1169"
+                loading="lazy"
+                alt="Today: the morning plan waiting for approval, and Don't forget with two reminders"
+              />
+              <p>Today, with the plan to approve.</p>
+            </li>
+            <li class="shot" data-reveal>
+              <img
+                src="shots/calendar.webp"
+                width="540"
+                height="1169"
+                loading="lazy"
+                alt="Calendar day view: work as a fixed block, the now line and a time-to-leave reminder"
+              />
+              <p>The day around what can't move.</p>
+            </li>
+            <li class="shot" data-reveal>
+              <img
+                src="shots/tasks.webp"
+                width="540"
+                height="1169"
+                loading="lazy"
+                alt="Tasks: today's flexible tasks with their durations, and open time by category"
+              />
+              <p>Flexible tasks, sorted for you.</p>
+            </li>
+            <li class="shot" data-reveal>
+              <img
+                src="shots/chapters.webp"
+                width="540"
+                height="1169"
+                loading="lazy"
+                alt="Chapters: The Remote Job Era in progress, with the next chapter coming up"
+              />
+              <p>Chapters for the bigger picture.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="section tail">
         <div class="wrap split">
           <div class="stack" data-reveal>
@@ -684,8 +735,17 @@
             Dayli is coming to iPhone and Android. Leave your email and we'll write once, on launch
             day.
           </p>
-          <form class="signup" id="signup" novalidate>
+          <!-- Waitlist endpoint: https://<project-ref>.supabase.co/functions/v1/waitlist -->
+          <form class="signup" id="signup" data-endpoint="" novalidate>
             <label class="sr-only" for="email">Email address</label>
+            <input
+              class="hp"
+              name="website"
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
             <input
               id="email"
               type="email"
