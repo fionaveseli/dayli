@@ -11,6 +11,7 @@ import {
 import { AppState } from 'react-native';
 
 import { supabase } from './client';
+import { forgetSynced } from './offline';
 
 type AuthValue = {
   /** False when no Supabase project is configured. */
@@ -20,6 +21,8 @@ type AuthValue = {
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
+  /** Delete the account and everything saved in it. Returns what went wrong, or null. */
+  deleteAccount: () => Promise<string | null>;
 };
 
 const Ctx = createContext<AuthValue | null>(null);
@@ -63,9 +66,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut();
   }, []);
 
+  const userId = session?.user.id;
+  const deleteAccount = useCallback(async () => {
+    if (!supabase || !userId) return 'You are not signed in.';
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error)
+      return 'Could not delete your account right now. Check your connection and try again.';
+    await forgetSynced(userId);
+    // The account is gone, so only this phone's session is left to clear.
+    await supabase.auth.signOut({ scope: 'local' });
+    return null;
+  }, [userId]);
+
   const value = useMemo(
-    () => ({ enabled: !!supabase, ready, session, signIn, signUp, signOut }),
-    [ready, session, signIn, signUp, signOut],
+    () => ({ enabled: !!supabase, ready, session, signIn, signUp, signOut, deleteAccount }),
+    [ready, session, signIn, signUp, signOut, deleteAccount],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

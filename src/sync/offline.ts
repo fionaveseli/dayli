@@ -27,6 +27,11 @@ export async function saveSynced(userId: string, synced: Synced) {
   }
 }
 
+/** Drop the copy kept for an account that no longer exists. */
+export async function forgetSynced(userId: string) {
+  await AsyncStorage.removeItem(key(userId)).catch(() => {});
+}
+
 const LISTS: [
   Exclude<keyof DatedPlan, 'settings' | 'settingsId' | 'settingsMeta' | 'autopilot'>,
   Table,
