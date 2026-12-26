@@ -16,6 +16,8 @@ Expo Go is fine for daily work. For a real install (own icon, splash, notificati
 3. Android: `eas build -p android --profile preview` gives an installable link.
 4. iPhone: `eas device:create`, then `eas build -p ios --profile preview` (needs an Apple Developer account, see task 18).
 
+For TestFlight and Play testing, follow [`BETA.md`](BETA.md).
+
 ## Website waitlist
 
 The email form in `/site` posts to the `waitlist` Edge Function, which saves the address in the `waitlist` table.

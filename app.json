@@ -13,7 +13,11 @@
       "backgroundColor": "#FAF7F4",
       "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#17181C" }
     },
-    "ios": { "supportsTablet": false, "bundleIdentifier": "app.dayli.mobile" },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.dayli.mobile",
+      "config": { "usesNonExemptEncryption": false }
+    },
     "android": {
       "package": "app.dayli.mobile",
       "adaptiveIcon": {
@@ -35,7 +39,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Dayli uses the microphone for voice notes, so you can say your week instead of typing it."
+          "microphonePermission": "Dayli uses the microphone for voice notes, so you can say your week instead of typing it.",
+          "enableBackgroundPlayback": false
         }
       ],
       [

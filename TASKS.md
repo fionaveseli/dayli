@@ -94,4 +94,6 @@ The app works locally (on the phone, with sample data) until Supabase is connect
 - [x] **37 Crash reporting and simple analytics,** privacy-friendly, no personal data in events.
 - [ ] **38 [needs you] Store listing.** Screenshots, description, privacy policy and support email.
 - [x] **39 Website waitlist.** Connect the email form in `/site` to a real waitlist (a Supabase table written through an Edge Function), and add real app screenshots to the site.
-- [ ] **40 Beta, then launch.** TestFlight and Play testing build for friends, fix what they find, then public release.
+- [ ] **40 [needs you] Beta, then launch.** TestFlight and Play testing build for friends, fix what they find, then public release.
+      Done: the app and build settings the stores need, Delete account in More → Account, and the step-by-step in [`BETA.md`](BETA.md).
+      Needs you: the store accounts (task 18), then follow `BETA.md` to send the first build to friends. Add what they find to this file as new tasks without **[needs you]**; the next sessions fix them.

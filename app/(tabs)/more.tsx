@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Text } from '../../src/components';
 import { useOnboarded } from '../../src/onboarding';
-import { useAuth, useSyncStatus } from '../../src/sync';
+import { DeleteAccount, useAuth, useSyncStatus } from '../../src/sync';
 
 const STATUS = {
   off: '',
@@ -30,6 +30,7 @@ export default function MoreScreen() {
                 <Text tone="muted">Signed in as {session.user.email}</Text>
                 {status !== 'off' && <Text tone="muted">{STATUS[status]}</Text>}
                 <Button label="Sign out" kind="secondary" onPress={signOut} />
+                <DeleteAccount />
               </>
             ) : (
               <>
